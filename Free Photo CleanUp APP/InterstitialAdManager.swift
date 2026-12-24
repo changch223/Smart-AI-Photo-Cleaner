@@ -36,19 +36,19 @@ final class InterstitialAdManager: NSObject, FullScreenContentDelegate {
         isLoading = true
 
         if isDebugMode {
-            print("🛠 [DEBUG] Using Test Ad Unit ID: \(adUnitID)")
+            Log.ads("interstitial using test ad unit id")
         }
 
         InterstitialAd.load(with: adUnitID, request: Request()) { [weak self] ad, error in
             guard let self else { return }
             self.isLoading = false
             if let error = error {
-                print("❌ Interstitial load failed:", error.localizedDescription)
+                Log.ads("interstitial load failed: \(error.localizedDescription)")
                 return
             }
             self.ad = ad
             self.ad?.fullScreenContentDelegate = self
-            print("✅ Interstitial loaded")
+            Log.ads("interstitial loaded")
         }
     }
 
@@ -57,6 +57,7 @@ final class InterstitialAdManager: NSObject, FullScreenContentDelegate {
     func showIfReady(from viewController: UIViewController?, completion: (() -> Void)? = nil) {
         // 冷卻
         if Date().timeIntervalSince(lastShownAt) < cooldown {
+            Log.ads("interstitial skipped: cooldown (<\(Int(cooldown))s)")
             completion?(); return
         }
 
@@ -72,22 +73,19 @@ final class InterstitialAdManager: NSObject, FullScreenContentDelegate {
         }
 
         guard let ad = ad else {
+            Log.ads("interstitial skipped: not loaded yet")
             preload()
             completion?()
             return
         }
 
+        Log.ads("interstitial shown")
         lastShownAt = Date()
         self.ad = nil
         pendingCompletion = completion
         ad.present(from: vc)
     }
 
-
-    // 在 onAppear 這種時機使用：有就顯示，沒有就算了
-    func maybeShow(from vc: UIViewController) {
-        showIfReady(from: vc, completion: nil)
-    }
 
     // MARK: - FullScreenContentDelegate
     private var pendingCompletion: (() -> Void)?
@@ -139,3 +137,45 @@ extension UIApplication {
     }
 }
 
+
+// MARK: - 清理完成後的插頁廣告（每個 session 最多一次、去廣告者不顯示）
+extension InterstitialAdManager {
+    private static var shownThisSession = false
+
+    #if DEBUG
+    /// 診断用: 間隔制限（クールダウン / セッション 1 回）をリセット
+    func resetThrottle() {
+        lastShownAt = .distantPast
+        Self.shownThisSession = false
+        Log.ads("interstitial throttle reset")
+    }
+    #endif
+
+    /// 一定只呼叫 completion 一次
+    @MainActor
+    func showAfterCleanupIfEligible(from vc: UIViewController?, completion: @escaping () -> Void) {
+        guard !PurchaseManager.shared.isAdFree, !Self.shownThisSession else {
+            Log.ads("interstitial skipped: \(PurchaseManager.shared.isAdFree ? "ad-free" : "already shown this session")")
+            completion()
+            return
+        }
+        let before = lastShownAt
+        var called = false
+        let once: () -> Void = { [weak self] in
+            guard !called else { return }
+            called = true
+            if let self, self.lastShownAt != before { Self.shownThisSession = true }
+            completion()
+        }
+        showIfReady(from: vc, completion: once)
+        if lastShownAt != before { Self.shownThisSession = true }
+    }
+
+    /// 廣告呈現失敗時也要呼叫待處理的 completion，避免流程卡住
+    func ad(_ ad: FullScreenPresentingAd, didFailToPresentFullScreenContentWithError error: Error) {
+        Log.ads("interstitial failed to present: \(error.localizedDescription)")
+        preload()
+        pendingCompletion?()
+        pendingCompletion = nil
+    }
+}

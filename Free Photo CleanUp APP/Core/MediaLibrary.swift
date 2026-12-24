@@ -1,0 +1,144 @@
+//
+//  MediaLibrary.swift
+//  Free Photo CleanUp APP
+//
+
+import Foundation
+import Photos
+import PhotosUI
+import UIKit
+import SwiftUI
+
+enum AssetSize {
+    static func bytes(of asset: PHAsset) -> Int64 {
+        var total: Int64 = 0
+        for r in PHAssetResource.assetResources(for: asset) {
+            if let n = r.value(forKey: "fileSize") as? NSNumber {
+                total += n.int64Value
+            }
+        }
+        return total
+    }
+}
+
+final class PhotoImageLoader {
+    static let shared = PhotoImageLoader()
+
+    private let cache: NSCache<NSString, UIImage> = {
+        let c = NSCache<NSString, UIImage>()
+        c.countLimit = 300
+        c.totalCostLimit = 64 * 1024 * 1024
+        return c
+    }()
+    private let manager = PHCachingImageManager()
+
+    func asset(for id: String) -> PHAsset? {
+        PHAsset.fetchAssets(withLocalIdentifiers: [id], options: nil).firstObject
+    }
+
+    func image(for id: String,
+               targetSize: CGSize,
+               contentMode: PHImageContentMode = .aspectFill,
+               allowNetwork: Bool = true) async -> UIImage? {
+        let key = "\(id)|\(Int(targetSize.width))x\(Int(targetSize.height))|\(contentMode.rawValue)" as NSString
+        if let hit = cache.object(forKey: key) { return hit }
+        guard let asset = asset(for: id) else { return nil }
+
+        let opts = PHImageRequestOptions()
+        opts.isSynchronous = false
+        opts.deliveryMode = .highQualityFormat
+        opts.resizeMode = .fast
+        opts.isNetworkAccessAllowed = allowNetwork
+
+        let state = RequestState()
+        let result: UIImage? = await withTaskCancellationHandler {
+            await withCheckedContinuation { (cont: CheckedContinuation<UIImage?, Never>) in
+                let reqID = manager.requestImage(for: asset, targetSize: targetSize, contentMode: contentMode, options: opts) { img, info in
+                    let cancelled = (info?[PHImageCancelledKey] as? Bool) ?? false
+                    let errored = info?[PHImageErrorKey] != nil
+                    let degraded = (info?[PHImageResultIsDegradedKey] as? Bool) ?? false
+                    if cancelled || errored {
+                        if state.claim() { cont.resume(returning: nil) }
+                    } else if !degraded {
+                        if state.claim() { cont.resume(returning: img) }
+                    }
+                }
+                state.setRequestID(reqID, manager: manager)
+                if Task.isCancelled, state.claim() { cont.resume(returning: nil) }
+            }
+        } onCancel: {
+            state.cancel()
+        }
+        if let result {
+            cache.setObject(result, forKey: key, cost: Int(result.size.width * result.size.height * result.scale * result.scale * 4))
+        }
+        return result
+    }
+}
+
+/// 確保 continuation 只 resume 一次，並支援取消
+private final class RequestState: @unchecked Sendable {
+    private let lock = NSLock()
+    private var done = false
+    private var requestID: PHImageRequestID?
+    private var manager: PHImageManager?
+    private var cancelRequested = false
+
+    func claim() -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        if done { return false }
+        done = true
+        return true
+    }
+
+    func setRequestID(_ id: PHImageRequestID, manager: PHImageManager) {
+        lock.lock()
+        requestID = id
+        self.manager = manager
+        let shouldCancel = cancelRequested
+        lock.unlock()
+        if shouldCancel { manager.cancelImageRequest(id) }
+    }
+
+    func cancel() {
+        lock.lock()
+        cancelRequested = true
+        let id = requestID, m = manager
+        lock.unlock()
+        if let id, let m { m.cancelImageRequest(id) }
+    }
+}
+
+@MainActor
+final class PhotoAccess: ObservableObject {
+    @Published private(set) var status: PHAuthorizationStatus {
+        didSet { if status != oldValue { Log.photos("authorization \(oldValue.rawValue) -> \(status.rawValue)") } }
+    }
+
+    init() {
+        status = PHPhotoLibrary.authorizationStatus(for: .readWrite)
+        Log.photos("authorization at launch: \(status.rawValue)")
+    }
+
+    var canRead: Bool { status == .authorized || status == .limited }
+    var isLimited: Bool { status == .limited }
+
+    func request() async {
+        let s = await PHPhotoLibrary.requestAuthorization(for: .readWrite)
+        status = s
+    }
+
+    func refresh() {
+        status = PHPhotoLibrary.authorizationStatus(for: .readWrite)
+    }
+
+    func openSettings() {
+        guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
+        UIApplication.shared.open(url)
+    }
+
+    func presentLimitedPicker() {
+        guard let vc = UIApplication.shared.topMostVisibleViewController() else { return }
+        PHPhotoLibrary.shared().presentLimitedLibraryPicker(from: vc)
+    }
+}

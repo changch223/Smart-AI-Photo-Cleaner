@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>写真整理ゲーム化の提案</title>
+<meta name="claude:search" content="写真整理アプリを「最高の1枚を選ぶゲーム」に変える企画提案書。スマホ枠の中で似た写真の勝ち抜き戦を遊べる試作つき。現状診断、競合、遊びの流れ、画面ごとの変更、集客と収益、ロードマップ、審査対応をまとめる。ティールとオレンジの配色。別名: ゲーミフィケーション企画、プロダクト提案、ロードマップ。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800&family=Noto+Sans+JP:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1413);--ink:light-dark(#10211e,#e6f1ee);--sub:light-dark(#4b605b,#a3b8b3);--field:light-dark(#087f70,#07483f);--soft:light-dark(#d9f0eb,#123a35);--brand:light-dark(#087f70,#45cdb9);--line:light-dark(#c4d8d3,#2b423e);--hot:#ff9a2e;--card:light-dark(#fff,#162120);--no:light-dark(#c93636,#ff8177)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Noto Sans JP","Hiragino Sans",sans-serif;overflow-x:clip;line-break:strict}
+h1,h2,h3,.big,button{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.2;margin:0 0 20px;font-weight:800}
+h2{font-size:clamp(26px,3.6vw,38px);line-height:1.3;margin:0 0 14px;font-weight:800;text-wrap:balance}
+h3{font-size:20px;line-height:1.4;margin:0 0 6px}
+h1 span{display:inline-block}h1,h2,h3{word-break:auto-phrase}
+p{margin:0 0 14px;max-width:42em}
+a{color:inherit;text-underline-offset:3px}
+code{font-size:13px;overflow-wrap:anywhere;color:var(--sub)}
+.band{padding:clamp(40px,6vw,80px) max(5vw,16px)}
+.in{max-width:1160px;margin:auto}
+.field{background:var(--field);color:#fff}.soft{background:var(--soft)}
+.field code{color:#d5efe9}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,360px);gap:clamp(28px,6vw,90px);align-items:center}
+.hero p{font-size:17px}
+.hero ul{list-style:none;padding:0;margin:26px 0 0;border-top:1px solid #ffffff55}
+.hero li{padding:12px 0;border-bottom:1px solid #ffffff55}
+.hero li b{display:block;font-size:18px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,12px)}
+nav a{flex:none;padding:12px;text-decoration:none;font-weight:700;font-size:14px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.phone{width:100%;max-width:350px;margin:auto;background:#0b1211;border-radius:48px;padding:11px;box-shadow:0 22px 0 -8px #00000030}
+.screen{background:#f2f6f5;color:#10211e;border-radius:38px;height:650px;padding:20px 16px 16px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.screen p{margin:0;font-size:14px;line-height:1.6}
+.screen h3{font-size:21px;margin:0;outline:0}
+.top{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:#087f70}
+.bar{display:flex;gap:5px}.bar i{flex:1;height:6px;border-radius:3px;background:#cfdfdb}.bar i.on{background:#087f70}
+button{font-weight:700;font-size:16px;min-height:44px;border:0;border-radius:14px;cursor:pointer;color:inherit}
+.pick{position:relative;flex:1;min-height:0;padding:0;overflow:hidden;background:#cde;border:4px solid #fff;border-radius:20px;box-shadow:0 2px 0 #b9ccc7;transition:transform .15s}
+.pick:hover{transform:scale(1.015)}.pick:active{transform:scale(.97)}
+.pick svg,.shot svg{display:block;width:100%;height:100%}
+.pick span{position:absolute;left:10px;bottom:10px;background:#fff;color:#10211e;border-radius:10px;padding:2px 12px;font-size:14px}
+.row{display:flex;gap:8px}.row button{flex:1;background:#fff;border:1px solid #c4d8d3;font-size:14px}.row button:disabled{opacity:.4;cursor:default}
+.go{background:#087f70;color:#fff;width:100%;min-height:50px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.shot{border:4px solid #fff;border-radius:16px;overflow:hidden;aspect-ratio:1;box-shadow:0 2px 0 #b9ccc7}
+figure{margin:0}figcaption{font-size:13px;font-weight:700;text-align:center;padding-top:6px}
+.say{background:#fff;border-radius:16px;padding:14px}
+.push{margin-top:auto}
+.res{background:#087f70;color:#fff;border-radius:22px;padding:16px;display:grid;gap:10px}
+.res .big{font-size:27px;line-height:1.25}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.tri .shot{border-width:3px;border-radius:12px;box-shadow:none}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);font-size:13px;line-height:1.4}.nums b{display:block;font-size:24px}
+.note{font-size:13px;margin:14px auto 0;text-align:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,64px);margin-top:28px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,3vw,40px);margin-top:28px}
+.list{list-style:none;margin:0;padding:0}.list li{padding:14px 0;border-top:1px solid var(--line)}
+.field .list li{border-color:#ffffff55}
+.list b{display:block}
+.big{font-size:clamp(34px,5vw,54px);line-height:1.1;font-weight:800;display:block;margin-bottom:6px}
+.brand{color:var(--brand)}
+table{border-collapse:collapse;width:100%;margin-top:24px;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:13px 14px 13px 0;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--sub)}tr.us td{background:var(--soft);font-weight:700}tr.us td:first-child{padding-left:12px}
+.src{font-size:13px;color:var(--sub);margin-top:18px;max-width:none}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin:28px 0 0;padding:0;list-style:none}
+.steps li{padding:16px 14px 16px 0;border-top:6px solid var(--hot)}
+.steps b{display:block;font-size:17px}
+.steps small{font-size:14px;display:block}
+.ph{display:grid;grid-template-columns:190px 1fr 1fr;gap:8px 32px;padding:24px 0;border-top:1px solid var(--line)}
+.ph h3{color:var(--brand)}.ph p{margin:0}.ph strong{display:block;font-size:14px;color:var(--sub)}
+.ph.first{background:var(--soft);padding:24px 18px;border:0;border-radius:18px}
+@media(max-width:860px){.hero>div:first-child{display:contents}.hero h1,.hero p{margin:0}.hero ul{order:3;margin:0}.hero>div:last-child{order:2}.hero .note{margin-top:14px}.hero,.two,.three{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}.steps li{border-top:0;border-left:6px solid var(--hot);padding:8px 0 18px 16px}.ph{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--line)}.stack td,.stack tr.us td:first-child{display:flow-root;border:0;padding:3px 8px 3px 7.5em}.stack td::before{content:attr(data-l);float:left;width:6.8em;margin-left:-7em;color:var(--sub);font-weight:400;font-size:14px}}
+@media(prefers-reduced-motion:reduce){.pick{transition:none}.pick:hover,.pick:active{transform:none}}
+</style></head><body>
+
+<header class="band field"><div class="in hero">
+<div>
+<h1><span>写真を消すアプリから、</span><span>最高の1枚を選ぶ</span><span>ゲームへ</span></h1>
+<p>提案の結論です。「片付け」は面倒でも、「どっちがいい写真？」は誰でもすぐ遊べます。似た写真を勝ち抜き戦にして、選び終わると整理も済んでいる。この形なら、今のアプリの技術をほぼそのまま使えます。</p>
+<ul>
+<li><b>選ぶ</b>似た写真が2枚ずつ登場。好きな方をタップするだけ。</li>
+<li><b>答え合わせ</b>AIの推しと比べる。違っても間違いではなく、あなたの好み。</li>
+<li><b>育つ</b>勝ち残った写真が、自分だけのベストアルバムになる。</li>
+</ul>
+</div>
+<div><div class="phone"><div class="screen" id="game" aria-label="遊べる試作"></div></div>
+<p class="note">触って遊べる試作です。写真とAIの判定は見本のイラストです。</p></div>
+</div></header>
+
+<nav aria-label="目次"><a href="#now">現状</a><a href="#market">市場</a><a href="#loop">遊びの設計</a><a href="#screens">画面の変更</a><a href="#grow">集客と収益</a><a href="#road">進め方</a><a href="#risk">リスク</a></nav>
+
+<main>
+<section class="band" id="now"><div class="in">
+<h2>土台は強い。足りないのは「また開く理由」</h2>
+<p>3.0のコードを読んで確認した内容です。</p>
+<div class="two">
+<div><h3 class="brand">そのまま武器になるもの</h3><ul class="list">
+<li><b>似た写真のグループ化</b>ライブラリ全体を端末内で解析し、スキャン途中から結果が出る。1戦目をすぐ始められる。<br><code>ScanEngine.swift</code></li>
+<li><b>理由つきのベスト1枚</b>「お気に入り」「いちばん鮮明」「表情がいい」の3種類の理由を返せる。答え合わせの材料になる。<br><code>BestShotPicker.swift</code></li>
+<li><b>事故を防ぐ仕組み</b>確定するまで削除せず、どのグループも最低1枚残す。テストもある。<br><code>ReviewSession.swift</code></li>
+</ul></div>
+<div><h3 style="color:var(--no)">伸びを止めているもの</h3><ul class="list">
+<li><b>終わると、開く理由がない</b>呼び戻しは任意の月1回の通知だけ。完了画面はチェックマークと容量、次の候補だけ。</li>
+<li><b>ホームの数字が小さく見える</b>「空けられる容量」に大きな動画が入っていない。ストア画像では33.7 MBと大きく出て、456.8 MBの動画は一番下にある。</li>
+<li><b>効果を測れない</b><code>Analytics.swift</code> は端末内のログに書くだけ。どこで離脱したか分からない。</li>
+</ul></div>
+</div></div></section>
+
+<section class="band soft" id="market"><div class="in">
+<h2>お金は動いている。ただし、普通のゲーム化はもうある</h2>
+<div class="three">
+<div><span class="big brand">約1.97億ドル</span>上位の写真・容量整理アプリ群の2024年の売上</div>
+<div><span class="big brand">1,500本超</span>App StoreとGoogle Playにある同種のアプリ</div>
+<div><span class="big brand">95%超</span>売上のうちApp Storeが占める割合</div>
+</div>
+<p class="src">いずれも<a href="https://appfigures.com/resources/insights/20250606?f=1">Appfigures</a>による2025年6月時点の推計です。</p>
+<table class="stack"><thead><tr><th>アプリ</th><th>ゲーム要素</th><th>何をすると報われるか</th><th>米国での評価</th></tr></thead><tbody>
+<tr><td data-l="アプリ"><a href="https://apps.apple.com/us/app/-/id6749162788">Pixapals</a></td><td data-l="ゲーム要素">ペット育成、通貨</td><td data-l="報われる行動">写真を消す</td><td data-l="米国の評価">件数不足で表示なし</td></tr>
+<tr><td data-l="アプリ"><a href="https://apps.apple.com/app/id6761130588">Swipe &amp; Tidy</a></td><td data-l="ゲーム要素">連続記録、実績、チャレンジ</td><td data-l="報われる行動">毎日整理する</td><td data-l="米国の評価">件数不足で表示なし</td></tr>
+<tr><td data-l="アプリ"><a href="https://apps.apple.com/app/6757490407">Mochi</a></td><td data-l="ゲーム要素">連続記録、写真を切るモード</td><td data-l="報われる行動">短い整理を続ける</td><td data-l="米国の評価">2件</td></tr>
+<tr class="us"><td data-l="アプリ">この提案</td><td data-l="ゲーム要素">勝ち抜き戦、AIと答え合わせ、アルバム</td><td data-l="報われる行動">選ぶ（全部残しても同じ点）</td><td data-l="米国の評価">これから検証</td></tr>
+</tbody></table>
+<p style="margin-top:22px">ペットや連続記録を足すだけでは、見分けがつきません。評価が少ないことは失敗の証明ではありませんが、ゲーム要素だけでは広まらないと考えて、集客は別に設計します。</p>
+</div></section>
+
+<section class="band" id="loop"><div class="in">
+<h2>1分で終わり、翌日も遊べる設計</h2>
+<p>写真が片付くと遊ぶものがなくなる。これが整理ゲーム最大の弱点です。毎日の「パック」の中身を入れ替えて解決します。</p>
+<div class="three">
+<div><span class="big brand">1分</span><h3>今日のパック、3組だけ</h3><p>勝ち抜き戦、答え合わせ、結果カードで終了。短く区切って「もう少し遊びたい」で終わらせます。続けて遊ぶこともできます。</p></div>
+<div><span class="big brand">1日</span><h3>パックの中身が変わる</h3><p>似た写真がある間はそれを優先。なくなったら、最近撮った写真、過去の同じ日の写真の順に補充します。消す候補がない日は「お気に入りを1枚選ぶ」だけです。</p></div>
+<div><span class="big brand">1か月</span><h3>ベストアルバムが完成する</h3><p>選んだ写真が月の1ページに並びます。月末には「今月の1枚」を決める決勝戦。1年続けると12枚のカレンダーになります。</p></div>
+</div>
+<div class="two">
+<div><h3>点数は「消した数」に付けない</h3><p>判断した組の数に付けます。両方残しても、1枚だけ残しても同じ点です。消すほど得になる設計は、大切な写真を失わせるからです。</p></div>
+<div><h3>休んでも、何も失わない</h3><p>連続日数の代わりに「今月遊んだ日」を数えます。途切れてゼロに戻る罰は作りません。</p></div>
+<div><h3>AIが、あなたの好みを覚える</h3><p>今の判定は、鮮明さと表情を半分ずつで計算しています。この割合を選択に合わせて端末内で調整すると、「表情を大事にする人」のような好みが育ちます。遊ぶほど自分に合う点が、次世代らしさの核です。</p></div>
+<div><h3>写真は外に出さない</h3><p>クラウドのAIは使いません。「写真をアップロードしない」は、無数にある類似アプリの中で選ばれる理由になります。Opus 5.6は、アプリの中ではなく開発に使います。</p></div>
+</div></div></section>
+
+<section class="band soft" id="screens"><div class="in">
+<h2>変えるのは5か所。作り直しではない</h2>
+<table class="stack"><thead><tr><th>画面</th><th>今</th><th>変更後</th><th>触るファイル</th></tr></thead><tbody id="scr"></tbody></table>
+<p style="margin-top:22px">急いで整理したい人のために、今の一覧画面も残します。ゲームは入口であり、強制ではありません。</p>
+</div></section>
+
+<section class="band field" id="grow"><div class="in">
+<h2>ゲーム化は「続ける理由」。「入れる理由」は別に作る</h2>
+<div class="three">
+<div><h3>ストアで見つかる</h3><ul class="list">
+<li><b>1枚目の画像を対戦画面に</b>「どっちを残す？」の一言と2枚の写真。容量の数字から始まる他のアプリと、一目で違いが分かります。</li>
+<li><b>名前に検索語を残す</b>「写真整理」を外すと検索で見つかりにくくなります。</li>
+<li><b>4言語で同時に出す</b>日本語、英語、簡体字、繁体字の土台がすでにあります。</li></ul></div>
+<div><h3>友だちに見せたくなる</h3><ul class="list">
+<li><b>写真の好みタイプ</b>「表情ハンター」のような結果カードを共有。既定では写真を載せず、イラストと数字だけにします。</li>
+<li><b>友だちに聞く「どっち？」</b>自分で選んだ2枚を画像にして送る機能。サーバーは不要です。</li>
+<li><b>短い動画</b>「10枚の似た写真、残すのはどれ？」はそのまま縦型動画の題材になります。</li></ul></div>
+<div><h3>信頼を壊さず稼ぐ</h3><ul class="list">
+<li><b>今の買い切りを続ける</b>広告を消す購入はそのまま。整理機能は有料で塞ぎません。</li>
+<li><b>見た目を売る</b>アルバムの表紙やカードの柄を買い切りで追加。中身が見えない「ガチャ」は入れません。</li>
+<li><b>広告は結果のあとだけ</b>選んでいる間は出さない、という今の約束を守ります。</li></ul></div>
+</div>
+<h3 style="margin-top:36px">ストア名の案</h3>
+<div class="scroll"><table style="margin-top:8px;--line:#ffffff55;--sub:#d5efe9"><thead><tr><th>言語</th><th>名前</th><th>サブタイトル</th></tr></thead><tbody>
+<tr><td>日本語</td><td>ベストワン：写真整理ゲーム</td><td>似た写真から最高の1枚を選ぶ</td></tr>
+<tr><td>英語</td><td>Best One: Photo Cleaner Game</td><td>Pick your best shot, tidy up</td></tr>
+<tr><td>簡体字</td><td>最佳一张：照片清理游戏</td><td>从相似照片中选出最好的一张</td></tr>
+<tr><td>繁体字</td><td>最佳一張：照片整理遊戲</td><td>從相似照片中選出最好的一張</td></tr></tbody></table></div>
+<p class="src" style="color:#d5efe9">仮の名前です。使う前に、同名アプリと商標の確認が必要です。</p>
+</div></section>
+
+<section class="band" id="road"><div class="in">
+<h2>小さく出して、続くと分かってから広げる</h2>
+<p>次に進む条件を先に決めておきます。数値は仮の目標で、最初の計測結果を見て置き直します。</p>
+<div style="margin-top:28px">
+<div class="ph first"><h3>準備<br>3.0を固める</h3><div><strong>やること</strong><p>未コミットの大きな変更を保存し、3.0を公開済みの状態にする。App Store Connectの標準分析で、継続率とストアの転換率の基準値を記録する。</p></div><div><strong>次へ進む条件</strong><p>クラッシュや誤削除の報告がなく、比較の基準になる数字がある。</p></div></div>
+<div class="ph"><h3>第1弾<br>選ぶ楽しさ</h3><div><strong>やること</strong><p>勝ち抜き戦、AIとの答え合わせ、結果カード、今日のパック。最初の体験で見本を1戦遊べるようにする。</p></div><div><strong>次へ進む条件</strong><p>1パック目の完走が60%以上。翌日の継続率が基準値を上回る。届かなければ、機能を足さずに対戦画面を直す。</p></div></div>
+<div class="ph"><h3>第2弾<br>また開く理由</h3><div><strong>やること</strong><p>ベストアルバム、過去の同じ日のパック、ホーム画面ウィジェット、曜日を選べる任意の通知。</p></div><div><strong>次へ進む条件</strong><p>7日後の継続率が基準値の1.5倍。届かなければ、広告費をかけず補充の中身を見直す。</p></div></div>
+<div class="ph"><h3>第3弾<br>広げる</h3><div><strong>やること</strong><p>ストア名と画像の刷新、好みタイプの共有、縦型動画、少額のApple Ads。1か国ずつ試す。</p></div><div><strong>次へ進む条件</strong><p>1人の獲得費が、1人あたりの収益を下回る。超える間は広告を増やさない。</p></div></div>
+<div class="ph"><h3>第4弾<br>自分だけのAI</h3><div><strong>やること</strong><p>好みの学習、月の決勝戦、年間カレンダー、着せ替えの販売。</p></div><div><strong>続ける条件</strong><p>AIの推しと選択の一致率が、使うほど上がる。上がらなければ、学習の表示をやめて元の判定に戻す。</p></div></div>
+</div>
+<p style="margin-top:22px">完走率と一致率は、標準分析では測れません。第1弾で匿名の計測を入れるか決め、入れる場合はApp Storeのプライバシー表示も更新します。</p>
+</div></section>
+
+<section class="band soft" id="risk"><div class="in">
+<h2>先に決めておく、守ること</h2>
+<div class="two">
+<ul class="list">
+<li><b>大切な写真を消させない</b>対戦で負けた写真は「整理候補」に入るだけ。最後に一覧で確認し、本人が確定してから削除します。</li>
+<li><b>容量がすぐ空くとは言わない</b>消した写真は「最近削除した項目」に最大30日残ります。演出の言葉もそれに合わせます。</li>
+<li><b>AIを正解扱いしない</b>判定は目安です。違う方を選んだときも「不正解」とは表示しません。</li>
+<li><b>iCloudだけにある写真</b>読み込みを待たせないよう、端末にある写真からパックを作ります。</li>
+</ul>
+<ul class="list">
+<li><b>似たアプリとして却下される</b>規約4.3(b)は、既存のものと見分けがつかないアプリを認めていません。対戦とアルバムを審査メモとストア画像の両方で示します。</li>
+<li><b>評価と報酬を結び付けない</b>規約3.2.2(x)は評価の強制を禁じ、報酬で得た評価も不正な操作とされます。点数やアイテムと引き換えに評価を求めません。</li>
+<li><b>通知は任意</b>規約4.5.4に沿い、通知を断っても全機能が使えます。宣伝には使いません。</li>
+<li><b>ストアの画像は実物だけ</b>まだない機能を載せません。</li>
+</ul></div>
+<p class="src">審査の出典：<a href="https://developer.apple.com/app-store/review/guidelines/">App Review Guidelines</a>（2026年12月24日に確認）。競合の情報は、各App Storeページの同日の表示に基づきます。</p>
+</div></section>
+
+<section class="band field"><div class="in">
+<h2>最初の一歩は、3.0の保存と「対戦画面」ひとつ</h2>
+<p>全部を作る前に、似た写真を2枚ずつ選ぶ画面だけを実機で試します。自分の写真で遊んで、つい続けてしまうなら第1弾へ。そうでなければ、ここで企画を直すのが一番安く済みます。</p>
+</div></section>
+</main>
+
+<script>{
+const rows=[
+['はじめての起動','説明文3つと写真の許可ボタン','見本の写真で1戦遊び、続けて許可を求める','OnboardingView.swift'],
+['ホーム','容量と4つのカテゴリ一覧','「今日のパック」を主役に。写真と動画の確認候補は分けて表示','HomeView.swift'],
+['選ぶ','グループを確認するか、1枚ずつ左右にスワイプ','2枚を並べ、好きな方をタップする勝ち抜き戦。「両方残す」と「戻す」つき','SwipeCompareView.swift、新しい対戦画面'],
+['終わり','チェックマーク、容量、次の候補','好みタイプ、選んだ写真、共有ボタン','CompletionView.swift'],
+['また来る','月1回の通知（任意）','ベストアルバム、ウィジェット、曜日を選べる通知（任意）','ReminderScheduler.swift、新しいアルバム画面']];
+const L=['画面','今','変更後','ファイル'];
+document.getElementById('scr').innerHTML=rows.map(r=>'<tr>'+r.map((c,i)=>`<td data-l="${L[i]}">${i==3?`<code>${c}</code>`:i==0?`<b>${c}</b>`:c}</td>`).join('')+'</tr>').join('');
+
+let uid=0;
+const wrap=(inner,o)=>{const f='f'+uid++;return `<svg viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${o.d}"><defs><filter id="${f}"><feGaussianBlur stdDeviation="${o.blur||0}"/></filter></defs><g ${o.blur?`filter="url(#${f})"`:''}><g transform="rotate(${o.rot||0} 150 150) translate(150 150) scale(${o.z||1}) translate(${-150+(o.x||0)} -150)">${inner}</g></g></svg>`};
+const eye=(x,y,open,c='#2a1c18')=>open?`<circle cx="${x}" cy="${y}" r="7" fill="${c}"/><circle cx="${x+2}" cy="${y-2}" r="2.4" fill="#fff"/>`:`<path d="M${x-9} ${y}q9 8 18 0" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`;
+const cat=o=>wrap(`<rect x="-100" y="-100" width="500" height="500" fill="#ffd9a0"/><rect x="-100" y="205" width="500" height="200" fill="#3e9c8f"/><path d="M-100 205h500v14h-500z" fill="#5cb8aa"/><circle cx="242" cy="70" r="34" fill="#fff1cf"/><path d="M80 262q-8-92 70-96 78 4 70 96z" fill="#e8822e"/><path d="M150 166q78 4 70 96h-34q8-60-36-96z" fill="#c9661b"/><path d="M92 118l4-62 42 30zM208 118l-4-62-42 30z" fill="#e8822e"/><path d="M103 96l2-24 18 14zM197 96l-2-24-18 14z" fill="#ffc2a8"/><ellipse cx="150" cy="130" rx="65" ry="54" fill="#f2923d"/><path d="M150 76v24M132 79l4 18M168 79l-4 18" stroke="#c9661b" stroke-width="7" stroke-linecap="round"/><ellipse cx="150" cy="152" rx="27" ry="19" fill="#fff0dc"/>${eye(124,127,o.open)}${eye(176,127,o.open)}<path d="M144 143h12l-6 7z" fill="#b34a3c"/><path d="M150 150q-7 10-14 3M150 150q7 10 14 3" fill="none" stroke="#2a1c18" stroke-width="3" stroke-linecap="round"/><ellipse cx="124" cy="258" rx="19" ry="11" fill="#fff0dc"/><ellipse cx="176" cy="258" rx="19" ry="11" fill="#fff0dc"/>`,o);
+const sea=o=>wrap(`<rect x="-150" y="-150" width="600" height="330" fill="#ff9d5c"/><rect x="-150" y="-150" width="600" height="200" fill="#f47a62"/><rect x="-150" y="110" width="600" height="60" fill="#ffc271"/><circle cx="${o.sun}" cy="150" r="44" fill="#fff0b8"/><rect x="-150" y="168" width="600" height="300" fill="#1b6f86"/><path d="M${o.sun-40} 178h80M${o.sun-28} 194h56M${o.sun-46} 212h92M${o.sun-20} 230h40" stroke="#ffd58a" stroke-width="6" stroke-linecap="round"/><g transform="translate(${o.boat} 0)"><path d="M0 92v92" stroke="#3a2530" stroke-width="5"/><path d="M5 94q50 38 46 78H5z" fill="#fff"/><path d="M-5 106q-32 30-30 66h30z" fill="#ffe0c4"/><path d="M-46 180h104q-8 26-24 26h-56q-16 0-24-26z" fill="#3a2530"/></g><path d="M-150 262q50-16 100 0t100 0 100 0 100 0 100 0v200h-500z" fill="#125467"/>`,o);
+const face=(x,skin,hair,shirt,open)=>`<path d="M${x-52} 262q0-66 52-66t52 66z" fill="${shirt}"/><circle cx="${x}" cy="140" r="46" fill="${skin}"/><path d="M${x-48} 142q-4-56 48-56t48 56q-18-34-48-34t-48 34z" fill="${hair}"/>${eye(x-16,142,open)}${eye(x+16,142,open)}<path d="M${x-15} 158q15 20 30 0z" fill="#a5333a"/>`;
+const cake=o=>wrap(`<rect x="-100" y="-100" width="500" height="500" fill="#5a5fae"/><path d="M-60 30q105 60 210 0t210 0" fill="none" stroke="#fff" stroke-width="3"/>${[-10,45,100,155,210,265].map((x,i)=>`<path d="M${x} ${48+(i%2)*4}h30l-15 30z" fill="${['#ffcf4a','#ff7d7d','#7fe0cf'][i%3]}"/>`).join('')}${face(92,'#f7c9a0','#4a2c22','#ffcf4a',o.a)}${face(208,'#c98a5e','#23181a','#ff7d7d',o.b)}<rect x="-100" y="258" width="500" height="150" fill="#f3e6da"/><rect x="100" y="214" width="100" height="50" rx="8" fill="#fff4e4"/><path d="M100 222q0-8 8-8h84q8 0 8 8v10q-12 12-25 0-12 12-25 0-12 12-25 0-12 12-25 0z" fill="#f08aa0"/>${[125,150,175].map(x=>`<path d="M${x} 214v-20" stroke="#3e9c8f" stroke-width="5"/><ellipse cx="${x}" cy="187" rx="4.5" ry="8" fill="#ffd45a"/>`).join('')}`,o);
+const G=[
+{t:'ねこの連写',ai:0,why:'いちばん鮮明',p:[cat({d:'目を閉じた猫。くっきり',open:0}),cat({d:'目を開けた猫。少しやわらかい',open:1,blur:1.3,z:1.12}),cat({d:'大きくぶれた猫',open:1,blur:6,x:26})]},
+{t:'夕日の海',ai:1,why:'いちばん鮮明',p:[sea({d:'水平線が傾いたヨット',sun:215,boat:120,rot:-9,z:1.25,blur:1}),sea({d:'夕日の横に立つヨット',sun:210,boat:115}),sea({d:'夕日と重なるヨット',sun:150,boat:150,z:1.3,blur:1.5})]},
+{t:'誕生日の2人',ai:2,why:'表情がいい',p:[cake({d:'右の人が目を閉じた写真',a:1,b:0}),cake({d:'ぶれているが寄った写真',a:1,b:1,blur:3.5,z:1.25}),cake({d:'2人とも笑顔の写真',a:1,b:1})]}];
+const fresh=()=>({g:0,champ:0,next:1,extra:[],done:[],view:'play'});
+let s=fresh(),hist=[];
+const el=document.getElementById('game'),copy=x=>JSON.parse(JSON.stringify(x));
+const act=(a)=>{
+ if(a==='undo'){if(hist.length)s=hist.pop()}
+ else if(a==='again'){s=fresh();hist=[]}
+ else{hist.push(copy(s));
+  if(a==='go'){s.g++;s.champ=0;s.next=1;s.extra=[];s.view=s.g<G.length?'play':'end'}
+  else{if(a==='both')s.extra.push(s.champ,s.next);if(a==='b')s.champ=s.next;s.next++;
+   if(s.next>2){s.done.push({pick:s.champ,keep:new Set([...s.extra,s.champ]).size});s.view='check'}}}
+ draw(true)};
+function draw(focus){
+ const n=s.done.length,bar=`<div class="bar" aria-hidden="true">${G.map((_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`;
+ const undo=`<button data-a="undo" ${hist.length?'':'disabled'}>1つ戻す</button>`;
+ if(s.view==='play'){const g=G[s.g];
+  el.innerHTML=`<div class="top"><span>今日のパック</span><span>${s.g+1} / ${G.length}組</span></div>${bar}<h3 tabindex="-1">どっちを残す？</h3><p>${g.t}・${s.next===1?'1回戦':'決勝'}</p><button class="pick" data-a="a">${g.p[s.champ]}<span>${s.next===1?'こっち':'勝ち残り'}</span></button><button class="pick" data-a="b">${g.p[s.next]}<span>${s.next===1?'こっち':'挑戦者'}</span></button><div class="row">${undo}<button data-a="both">両方残す</button></div>`}
+ else if(s.view==='check'){const g=G[s.g],d=s.done[n-1],same=d.pick===g.ai;
+  el.innerHTML=`<div class="top"><span>答え合わせ</span><span>＋10点</span></div>${bar}<h3 tabindex="-1">${same?'AIと同じ1枚！':'あなたらしい1枚！'}</h3><div class="duo"><figure><div class="shot">${g.p[d.pick]}</div><figcaption>あなた</figcaption></figure><figure><div class="shot">${g.p[g.ai]}</div><figcaption>AIの推し</figcaption></figure></div><div class="say"><p><b>AIの理由：${g.why}</b></p><p>${same?'好みがぴったり合いました。':'正解はありません。この選択から好みを覚えます。'}</p></div><p>${d.keep}枚を残し、${3-d.keep}枚を整理候補にしました。まだ何も消えていません。</p><div class="row push">${undo}</div><button class="go" data-a="go">${n<G.length?'次の組へ':'結果を見る'}</button>`}
+ else{const m=s.done.filter((d,i)=>d.pick===G[i].ai).length,k=s.done.reduce((a,d)=>a+d.keep,0);
+  const ty=k>=7?'思い出コレクター':m===3?'AIの相棒':s.done[0].pick===1?'瞬間ハンター':m===0?'わが道カメラマン':'バランスの目利き';
+  el.innerHTML=`<div class="top"><span>今日のパック</span><span>完了</span></div>${bar}<div class="res"><p>あなたの写真の好みは</p><h3 class="big" tabindex="-1">${ty}</h3><div class="tri">${s.done.map((d,i)=>`<div class="shot">${G[i].p[d.pick]}</div>`).join('')}</div><div class="nums"><span><b>${n*10}</b>点</span><span><b>${m}/3</b>AIと一致</span><span><b>${k}枚</b>残した</span></div></div><div class="say"><p><b>ベストアルバムに3枚追加</b></p><p>整理候補は${9-k}枚。${9-k?'一覧で確かめてから削除します。':'全部残しても、点数は同じです。'}</p></div><div class="row push">${undo}</div><button class="go" data-a="again">もう一度遊ぶ</button>`}
+ if(focus)el.querySelector('[tabindex="-1"]').focus({preventScroll:true});
+}
+el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act(b.dataset.a)});
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({s,hist}));
+const start=d=>{if(d?.s){s=d.s;hist=d.hist||[]}draw(false)};
+hot?.ready?hot.ready(start):start(hot?.data);
+}</script>
+</body></html>

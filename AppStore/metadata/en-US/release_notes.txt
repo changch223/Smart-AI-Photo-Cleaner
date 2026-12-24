@@ -1,0 +1,12 @@
+Version 3.0 is a complete redesign.
+
+• Automatic scan of your whole library: no more 1,000-photo limit, and later scans only check new photos
+• See how much space you can free up before you delete anything
+• Similar photos are reviewed one group at a time, with a suggested best shot
+• New swipe mode: swipe right to keep, left to delete
+• New: clean up screenshots and large videos
+• Blurry photo detection has been rebuilt for better accuracy
+• Dark mode support
+• Optional monthly cleanup reminder
+• Fewer ads: no ads while you are reviewing photos, plus a new Remove Ads option
+• Bug fixes and performance improvements

@@ -26,19 +26,25 @@ struct BannerAdView: UIViewRepresentable {
         banner.translatesAutoresizingMaskIntoConstraints = false
 
         // 先給一個預設尺寸，等會在 updateUIView 依寬度調整
-        banner.adSize = AdSizeBanner
+        banner.adSize = portraitAnchoredAdaptiveBanner(width: UIScreen.main.bounds.width)
         banner.load(Request())
         return banner
     }
 
     func updateUIView(_ banner: BannerView, context: Context) {
         // 用螢幕/容器寬度計算自適應尺寸
-        let viewWidth = banner.bounds.width > 0 ? banner.bounds.width : UIScreen.main.bounds.width
+        // bounds.width を使うと、広告サイズ→レイアウト幅→広告サイズの循環で幅が膨らむため画面幅で固定
+        let viewWidth = UIScreen.main.bounds.width
         let size = portraitAnchoredAdaptiveBanner(width: viewWidth)
         if !isAdSizeEqualToSize(size1: banner.adSize, size2: size) {
             banner.adSize = size
             banner.load(Request())
         }
+    }
+
+    /// 広告クリエイティブの大きさに引きずられてレイアウト幅が膨らまないよう、サイズを固定して返す
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: BannerView, context: Context) -> CGSize? {
+        portraitAnchoredAdaptiveBanner(width: UIScreen.main.bounds.width).size
     }
 
     // Debug 時自動用測試 ID，避免送審前被封鎖
@@ -52,10 +58,10 @@ struct BannerAdView: UIViewRepresentable {
 
     final class Coordinator: NSObject, BannerViewDelegate {
         func bannerViewDidReceiveAd(_ bannerView: BannerView) {
-            print("✅ Banner loaded")
+            Log.ads("banner loaded")
         }
         func bannerView(_ bannerView: BannerView, didFailToReceiveAdWithError error: Error) {
-            print("❌ Banner failed:", error.localizedDescription)
+            Log.ads("banner failed: \(error.localizedDescription)")
         }
     }
 }

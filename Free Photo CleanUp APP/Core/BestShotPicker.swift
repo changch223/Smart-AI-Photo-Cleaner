@@ -1,0 +1,147 @@
+//
+//  BestShotPicker.swift
+//  Free Photo CleanUp APP
+//
+
+import Foundation
+import Photos
+import UIKit
+import Vision
+
+enum BestShotReason: String { case favorite, sharpest, bestFace }
+
+struct BestShot: Equatable {
+    let id: String
+    let reason: BestShotReason
+}
+
+enum BestShotPicker {
+    private final class Cache: @unchecked Sendable {
+        private let lock = NSLock()
+        private var store: [String: BestShot] = [:]
+        func get(_ k: String) -> BestShot? { lock.lock(); defer { lock.unlock() }; return store[k] }
+        func set(_ k: String, _ v: BestShot) { lock.lock(); store[k] = v; lock.unlock() }
+    }
+    private static let cache = Cache()
+
+    private struct Member: @unchecked Sendable {
+        let id: String
+        let isFavorite: Bool
+        let area: Int
+        let created: Date
+    }
+
+    static func pick(from ids: [String]) async -> BestShot? {
+        guard !ids.isEmpty else { return nil }
+        let key = ids.sorted().joined(separator: "|")
+        if let hit = cache.get(key) { return hit }
+
+        // 銳利度來自主執行緒上的 ScanEngine
+        let sharp: [String: Float] = await MainActor.run {
+            var d: [String: Float] = [:]
+            for id in ids { d[id] = ScanEngine.shared.sharpness(of: id) ?? 0 }
+            return d
+        }
+
+        let result: BestShot? = await Task.detached(priority: .userInitiated) {
+            await compute(ids: ids, sharp: sharp)
+        }.value
+        if let result { cache.set(key, result) }
+        return result
+    }
+
+    static func suggestedKeep(for ids: [String]) async -> (best: BestShot?, keep: Set<String>) {
+        let best = await pick(from: ids)
+        let favorites = favoriteIDs(in: ids)
+        var keep = favorites
+        if let best { keep.insert(best.id) }
+        return (best, keep)
+    }
+
+    // MARK: - Private
+
+    private static func favoriteIDs(in ids: [String]) -> Set<String> {
+        var s = Set<String>()
+        PHAsset.fetchAssets(withLocalIdentifiers: ids, options: nil).enumerateObjects { a, _, _ in
+            if a.isFavorite { s.insert(a.localIdentifier) }
+        }
+        return s
+    }
+
+    private static func compute(ids: [String], sharp: [String: Float]) async -> BestShot? {
+        var members: [Member] = []
+        PHAsset.fetchAssets(withLocalIdentifiers: ids, options: nil).enumerateObjects { a, _, _ in
+            members.append(Member(id: a.localIdentifier, isFavorite: a.isFavorite,
+                                  area: a.pixelWidth * a.pixelHeight,
+                                  created: a.creationDate ?? .distantPast))
+        }
+        guard !members.isEmpty else { return nil }
+
+        // 同分時：像素面積大者優先，再來較新者
+        func better(_ a: Member, _ b: Member, _ sa: Float, _ sb: Float) -> Bool {
+            if sa != sb { return sa > sb }
+            if a.area != b.area { return a.area > b.area }
+            if a.created != b.created { return a.created > b.created }
+            return a.id < b.id
+        }
+
+        let favorites = members.filter { $0.isFavorite }
+        if !favorites.isEmpty {
+            let winner = favorites.min { better($0, $1, sharp[$0.id] ?? 0, sharp[$1.id] ?? 0) }!
+            Log.review("bestshot members=\(members.count) chosen=\(Log.short(winner.id)) reason=favorite favorites=\(favorites.count) sharp=\(fmt(sharp[winner.id] ?? 0))")
+            return BestShot(id: winner.id, reason: .favorite)
+        }
+
+        let sharpValues = members.map { sharp[$0.id] ?? 0 }
+        let lo = sharpValues.min() ?? 0, hi = sharpValues.max() ?? 0
+        func normSharp(_ id: String) -> Float {
+            hi > lo ? ((sharp[id] ?? 0) - lo) / (hi - lo) : 0
+        }
+
+        var faces: [String: Float] = [:]
+        for m in members {
+            if Task.isCancelled { break }
+            faces[m.id] = await faceQuality(id: m.id)
+        }
+        let anyFace = faces.values.contains { $0 > 0 }
+        let topFace = faces.values.max() ?? 0
+
+        if !anyFace {
+            let winner = members.min { better($0, $1, normSharp($0.id), normSharp($1.id)) }!
+            Log.review("bestshot members=\(members.count) chosen=\(Log.short(winner.id)) reason=sharpest noFace scores=[\(scoreList(members, sharp))]")
+            return BestShot(id: winner.id, reason: .sharpest)
+        }
+        func score(_ m: Member) -> Float { 0.5 * normSharp(m.id) + 0.5 * (faces[m.id] ?? 0) }
+        let winner = members.min { better($0, $1, score($0), score($1)) }!
+        let reason: BestShotReason = (faces[winner.id] ?? 0) >= topFace ? .bestFace : .sharpest
+        let detail = members.map { "\(Log.short($0.id)):sharp=\(fmt(sharp[$0.id] ?? 0)),face=\(fmt(faces[$0.id] ?? 0)),score=\(fmt(score($0)))" }.joined(separator: " ")
+        Log.review("bestshot members=\(members.count) chosen=\(Log.short(winner.id)) reason=\(reason.rawValue) scores=[\(detail)]")
+        return BestShot(id: winner.id, reason: reason)
+    }
+
+    private static func fmt(_ v: Float) -> String { String(format: "%.2f", v) }
+
+    private static func scoreList(_ members: [Member], _ sharp: [String: Float]) -> String {
+        members.map { "\(Log.short($0.id)):\(fmt(sharp[$0.id] ?? 0))" }.joined(separator: " ")
+    }
+
+    /// 該照片中最高的人臉品質；無人臉 / 失敗 = 0
+    private static func faceQuality(id: String) async -> Float {
+        guard let img = await PhotoImageLoader.shared.image(for: id, targetSize: CGSize(width: 512, height: 512),
+                                                            contentMode: .aspectFit, allowNetwork: false),
+              let cg = img.cgImage else { return 0 }
+        return await withCheckedContinuation { (cont: CheckedContinuation<Float, Never>) in
+            DispatchQueue.global(qos: .userInitiated).async {
+                let request = VNDetectFaceCaptureQualityRequest()
+                let handler = VNImageRequestHandler(cgImage: cg, options: [:])
+                var best: Float = 0
+                if (try? handler.perform([request])) != nil {
+                    for obs in request.results ?? [] {
+                        if let q = obs.faceCaptureQuality { best = max(best, q) }
+                    }
+                }
+                cont.resume(returning: best)
+            }
+        }
+    }
+}

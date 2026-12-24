@@ -1,0 +1,26 @@
+Smart AI Photo Cleaner finds the photos and videos you probably don't need, shows you how much space they take, and lets you decide what to delete. Everything runs on your iPhone.
+
+FIND WHAT TO CLEAN UP
+• Similar photos: burst shots and near-duplicates are grouped together, and the app suggests the best shot to keep
+• Blurry photos: out-of-focus shots are collected in one place
+• Screenshots: review old screenshots in one list
+• Large videos: see the videos that take the most space
+
+YOU STAY IN CONTROL
+• The app scans your whole library automatically and shows how much space you can free up
+• Review one group at a time, or swipe right to keep and left to delete
+• Nothing is deleted until you confirm
+• Deleted items move to Recently Deleted in the Photos app, so you can recover them for 30 days
+
+PRIVATE BY DESIGN
+• All analysis happens on your device
+• Your photos are never uploaded
+• No account or sign-up
+
+MORE
+• Later scans only check new photos, so they finish quickly
+• Optional monthly reminder to keep your library tidy
+• Light and dark mode
+• Free to use with ads. A one-time Remove Ads purchase is available.
+
+Note: similar and blurry detection are estimates. Please check the photos before you delete them.
