@@ -2,7 +2,7 @@ Version 4.0 adds a photo-picking feature ("Today's Pack") and an album of chosen
 
 How to test:
 1. Launch the app. The first screen has a small sample with two cat illustrations (optional). Tap Continue and allow photo access (Full Access is recommended).
-2. On the Home screen, tap the large "Which one?" card. Two photos are shown side by side or stacked; tap the one you prefer, or "Keep both". A pack has up to 3 rounds. After each round the app shows whether its on-device suggestion matches your pick.
+2. On the Home screen, tap the large "Which one?" card. Two photos are shown side by side or stacked; tap the one you prefer, or "Keep both" / "Neither". A pack has up to 3 rounds. After each round the app shows whether its on-device suggestion matches your pick.
 3. On the result screen you can share a result card (it contains only an illustration and numbers, never the user's photos), open Best Album, or review the photos that were not chosen. Nothing is deleted unless the user opens "To review", taps Delete, and confirms the standard iOS dialog. Deleted items go to "Recently Deleted" in the Photos app.
 4. The existing tools (Similar photos, Blurry photos, Screenshots, Large videos) are below on the Home screen.
 

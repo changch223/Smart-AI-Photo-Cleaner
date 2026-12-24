@@ -101,18 +101,14 @@ struct PackView: View {
     }
 
     /// a, b: ボタンを描いたときに見せていた 2 枚
-    private func choose(_ choice: Duel.Choice, _ a: String, _ b: String) {
+    private func choose(_ choice: Duel.Choice, _ a: String?, _ b: String?) {
         guard !isRevealing, let current = session, current.stage == .duel, current.duel.isShowing(a, b),
-              loaded.union(failed).isSuperset(of: [a, b]) else { return }
+              loaded.union(failed).isSuperset(of: [a, b].compactMap { $0 }) else { return }
         Haptics.impact()
         var choice = choice
-        var keepLoser = false
-        if let duel = session?.duel, let challenger = duel.challenger {
-            // 読み込めなかった写真は勝たせず、必ず残す
-            let championFailed = failed.contains(duel.champion), challengerFailed = failed.contains(challenger)
-            keepLoser = championFailed || challengerFailed
-            if choice == .both, championFailed, !challengerFailed { choice = .challenger }
-        }
+        // 読み込めなかった写真は勝たせず、必ず残す
+        let keepLoser = [a, b].contains { $0.map(failed.contains) ?? false }
+        if choice == .both, let a, let b, failed.contains(a), !failed.contains(b) { choice = .challenger }
         withAnimation(.snappy(duration: 0.25)) { session?.choose(choice, keepLoser: keepLoser) }
         guard let s = session, s.duel.isFinished else { return }
         isRevealing = true
@@ -156,10 +152,12 @@ struct PackView: View {
         let duel = s.duel
         // 両方の読み込みが終わってから選べる。失敗した写真自体は選べない
         let settled = loaded.union(failed)
-        let ready = duel.challenger.map { settled.contains(duel.champion) && settled.contains($0) } ?? false
+        let shown = [duel.champion, duel.challenger].compactMap { $0 }
+        let ready = !duel.isFinished && settled.isSuperset(of: shown)
+        let canReject = ready && failed.isDisjoint(with: shown) && !isRevealing
         return VStack(spacing: 12) {
             VStack(spacing: 2) {
-                Text(L("pack_question"))
+                Text(duel.isLastOne ? L("pack_question_one") : L("pack_question"))
                     .font(.system(.title, design: .rounded).weight(.bold))
                 Text(L("pack_round_info", kindText(s.round), min(duel.matchNumber, duel.matchCount), duel.matchCount))
                     .font(.subheadline)
@@ -171,19 +169,34 @@ struct PackView: View {
                 let layout = geo.size.width > geo.size.height
                     ? AnyLayout(HStackLayout(spacing: 10)) : AnyLayout(VStackLayout(spacing: 10))
                 layout {
-                    contender(duel.champion, label: duel.matchNumber > 1 ? L("pack_champion") : nil, ready: ready) { choose(.champion, duel.champion, duel.challenger ?? "") }
+                    if let champion = duel.champion {
+                        contender(champion, label: duel.isChampionJudged ? L("pack_champion") : nil, ready: ready) {
+                            choose(.champion, champion, duel.challenger)
+                        }
+                    }
                     if let challenger = duel.challenger {
-                        contender(challenger, label: duel.matchNumber > 1 ? L("pack_challenger") : nil, ready: ready) { choose(.challenger, duel.champion, challenger) }
+                        contender(challenger, label: duel.isChampionJudged ? L("pack_challenger") : nil, ready: ready) {
+                            choose(.challenger, duel.champion, challenger)
+                        }
                     }
                 }
             }
             .overlay { if isRevealing { ProgressView().controlSize(.large) } }
 
             HStack(spacing: 10) {
-                undoButton(s)
-                Button(L("pack_both")) { choose(.both, duel.champion, duel.challenger ?? "") }
+                Button(action: undo) {
+                    Image(systemName: "arrow.uturn.backward").font(.headline).frame(width: 48, height: 48)
+                }
+                .foregroundStyle(Color.brand)
+                .opacity(s.canUndo && !isRevealing ? 1 : 0.35)
+                .disabled(!s.canUndo || isRevealing)
+                .accessibilityLabel(L("pack_undo"))
+                Button(duel.isLastOne ? L("pack_keep_one") : L("pack_both")) { choose(.both, duel.champion, duel.challenger) }
                     .buttonStyle(GhostButtonStyle())
-                    .disabled(!ready || isRevealing || duel.isFinished)
+                    .disabled(!ready || isRevealing)
+                Button(duel.isLastOne ? L("pack_reject_one") : L("pack_neither")) { choose(.neither, duel.champion, duel.challenger) }
+                    .buttonStyle(GhostButtonStyle())
+                    .disabled(!canReject)
             }
         }
         .padding(.horizontal, 16)
@@ -240,20 +253,35 @@ struct PackView: View {
             VStack(spacing: 0) {
                 ScrollView {
                     VStack(spacing: 16) {
-                        Text(r.matchesAI ? L("reveal_same") : L("reveal_yours"))
+                        Text(revealTitle(r))
                             .font(.system(.title, design: .rounded).weight(.bold))
                             .multilineTextAlignment(.center)
-                        HStack(alignment: .top, spacing: 12) {
-                            revealPhoto(r.winner, L("reveal_you"))
-                            if let ai = r.aiPick { revealPhoto(ai, L("reveal_ai")) }
+                        if r.picks.count == 1 {
+                            HStack(alignment: .top, spacing: 12) {
+                                revealPhoto(r.picks[0], L("reveal_you"))
+                                if let ai = r.aiPick { revealPhoto(ai, L("reveal_ai")) }
+                            }
+                        } else {
+                            // 複数残した・1 枚も残さなかった：勝者を決めつけず、そのまま並べる
+                            let photos = r.picks.isEmpty ? (r.candidates.isEmpty ? r.round.contenders : r.candidates) : r.picks
+                            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 2), spacing: 12) {
+                                ForEach(photos, id: \.self) { id in
+                                    revealPhoto(id, id == r.aiPick && !r.picks.isEmpty ? L("reveal_ai") : nil)
+                                        .opacity(r.candidates.contains(id) ? 0.5 : 1)
+                                }
+                            }
                         }
                         VStack(alignment: .leading, spacing: 6) {
-                            if let reason = r.reason {
+                            if let reason = r.reason, let ai = r.aiPick, r.picks.count == 1 || r.picks.contains(ai) {
                                 Text(L("reveal_reason", reason.text)).font(.headline)
                             }
-                            Text(r.matchesAI ? L("reveal_same_body") : L("reveal_yours_body"))
-                                .font(.subheadline)
-                            Text(r.candidates.isEmpty ? L("reveal_kept_all") : L("reveal_candidates", r.kept.count, r.candidates.count))
+                            if !r.picks.isEmpty {
+                                Text(r.picks.count > 1 ? L("reveal_multi_body") : r.matchesAI ? L("reveal_same_body") : L("reveal_yours_body"))
+                                    .font(.subheadline)
+                            }
+                            Text(r.candidates.isEmpty ? L("reveal_kept_all")
+                                 : r.kept.isEmpty ? L("reveal_none_body", r.candidates.count)
+                                 : L("reveal_candidates", r.kept.count, r.candidates.count))
                                 .font(.subheadline)
                                 .foregroundStyle(Color.secondary)
                         }
@@ -274,12 +302,18 @@ struct PackView: View {
         }
     }
 
-    private func revealPhoto(_ id: String, _ caption: String) -> some View {
+    private func revealTitle(_ r: RoundResult) -> String {
+        if r.picks.count == 1 { return r.matchesAI ? L("reveal_same") : L("reveal_yours") }
+        if r.picks.isEmpty, !r.candidates.isEmpty { return L("reveal_none") }
+        return L("reveal_multi", max(r.picks.count, r.kept.count))
+    }
+
+    private func revealPhoto(_ id: String, _ caption: String?) -> some View {
         VStack(spacing: 8) {
             Color.clear.aspectRatio(0.8, contentMode: .fit)
                 .overlay { AssetImage(id: id, side: 240) }
                 .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-            Text(caption).font(.subheadline.weight(.semibold))
+            if let caption { Text(caption).font(.subheadline.weight(.semibold)) }
         }
         .frame(maxWidth: 240)
         .accessibilityElement(children: .combine)
@@ -290,6 +324,8 @@ struct PackView: View {
     private func resultPage(_ s: PackSession) -> some View {
         let type = PackLogic.tasteType(s.results)
         let candidates = s.results.flatMap(\.candidates).count
+        // 各組から 1 枚ずつ先に並べる
+        let albumPicks = s.results.compactMap(\.picks.first) + s.results.flatMap { $0.picks.dropFirst() }
         return ScrollView {
             VStack(spacing: 14) {
                 VStack(alignment: .leading, spacing: 14) {
@@ -300,10 +336,11 @@ struct PackView: View {
                         Text(type.detail).font(.subheadline)
                     }
                     HStack(spacing: 8) {
-                        ForEach(s.results, id: \.round.id) { r in
+                        ForEach(albumPicks.prefix(3), id: \.self) { id in
                             Color.clear.aspectRatio(1, contentMode: .fit)
-                                .overlay { AssetImage(id: r.winner, side: 120) }
+                                .overlay { AssetImage(id: id, side: 120) }
                                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                .frame(maxWidth: 120)
                         }
                     }
                     .accessibilityHidden(true)
@@ -325,8 +362,10 @@ struct PackView: View {
                         .foregroundStyle(Color.secondary)
                 }
 
-                ResultCard(icon: "book.closed", tint: .brand, title: L("album_title"),
-                           subtitle: L("result_album_added")) { router.push(.album) }
+                if !albumPicks.isEmpty {
+                    ResultCard(icon: "book.closed", tint: .brand, title: L("album_title"),
+                               subtitle: L("result_album_added")) { router.push(.album) }
+                }
 
                 if candidates > 0 {
                     ResultCard(icon: "tray", tint: .caution, title: L("result_candidates", candidates),
@@ -367,7 +406,7 @@ struct PackView: View {
             try? await Task.sleep(nanoseconds: 900_000_000)
             guard let s = session else { return }
             switch s.stage {
-            case .duel: choose(i % 2 == 0 ? .challenger : .champion, s.duel.champion, s.duel.challenger ?? "")
+            case .duel: choose(i % 2 == 0 ? .challenger : .champion, s.duel.champion, s.duel.challenger)
             case .reveal: advance()
             case .result: return
             }
@@ -380,10 +419,10 @@ struct ResultNumbers: View {
     let results: [RoundResult]
 
     var body: some View {
-        let compared = results.filter { $0.aiPick != nil }
+        let compared = results.filter(\.isCompared)
         HStack(alignment: .top) {
             number("\(results.count * PackLogic.pointsPerRound)", L("result_points"))
-            number("\(compared.filter(\.matchesAI).count)/\(compared.count)", L("result_matches"))
+            number(compared.isEmpty ? "–" : "\(compared.filter(\.matchesAI).count)/\(compared.count)", L("result_matches"))
             number("\(results.reduce(0) { $0 + $1.kept.count })", L("result_kept"))
         }
     }

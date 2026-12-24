@@ -140,6 +140,14 @@
 "pack_champion" = "Champion";
 "pack_challenger" = "Challenger";
 "pack_both" = "Keep both";
+"pack_neither" = "Neither";
+"pack_question_one" = "Keep this one?";
+"pack_keep_one" = "Keep";
+"pack_reject_one" = "Don’t need it";
+"reveal_multi" = "%d keepers!";
+"reveal_multi_body" = "Can’t choose just one? Keeping them all is fine too.";
+"reveal_none" = "Nothing to keep this time";
+"reveal_none_body" = "%d set aside to review. Nothing has been deleted.";
 "pack_undo" = "Undo";
 "pack_choose_a11y" = "Choose this photo, %@";
 "pack_photo_failed" = "Can’t load photo";

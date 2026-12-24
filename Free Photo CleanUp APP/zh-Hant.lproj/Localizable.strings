@@ -140,6 +140,14 @@
 "pack_champion" = "擂主";
 "pack_challenger" = "挑戰者";
 "pack_both" = "兩張都留";
+"pack_neither" = "兩張都不要";
+"pack_question_one" = "要保留這張嗎？";
+"pack_keep_one" = "保留";
+"pack_reject_one" = "不要";
+"reveal_multi" = "%d 張都留下！";
+"reveal_multi_body" = "選不出來時，全部保留也沒關係。";
+"reveal_none" = "這組沒有要保留的照片";
+"reveal_none_body" = "%d 張列為待整理。尚未刪除任何照片。";
 "pack_undo" = "復原";
 "pack_choose_a11y" = "選擇這張照片，%@";
 "pack_photo_failed" = "無法載入照片";

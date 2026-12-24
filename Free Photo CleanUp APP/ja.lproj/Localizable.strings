@@ -140,6 +140,14 @@
 "pack_champion" = "勝ち残り";
 "pack_challenger" = "挑戦者";
 "pack_both" = "どっちも残す";
+"pack_neither" = "どっちもいらない";
+"pack_question_one" = "この 1 枚は残す？";
+"pack_keep_one" = "残す";
+"pack_reject_one" = "いらない";
+"reveal_multi" = "%d 枚とも残しました！";
+"reveal_multi_body" = "選べないときは、全部残しても大丈夫です。";
+"reveal_none" = "今回は残す写真なし";
+"reveal_none_body" = "%d 枚を整理候補にしました。まだ何も削除していません。";
 "pack_undo" = "1 つ戻す";
 "pack_choose_a11y" = "この写真を選ぶ、%@";
 "pack_photo_failed" = "写真を読み込めません";

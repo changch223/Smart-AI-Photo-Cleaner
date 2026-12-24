@@ -96,7 +96,7 @@ struct BestOneGameTests {
 
     @Test func tasteTypes() {
         func r(_ kept: Set<String>, ai: String) -> RoundResult {
-            RoundResult(round: round(["a", "b", "c"]), winner: "a", kept: kept, aiPick: ai, reason: .sharpest)
+            RoundResult(round: round(["a", "b", "c"]), picks: ["a"], kept: kept, aiPick: ai, reason: .sharpest)
         }
         #expect(PackLogic.tasteType([r(["a", "b", "c"], ai: "a")]) == .collector)
         #expect(PackLogic.tasteType([r(["a"], ai: "a")]) == .buddy)
@@ -109,7 +109,7 @@ struct BestOneGameTests {
         var d = Duel(contenders: ["a", "b", "c"])
         d.choose(.challenger, keepLoser: true); d.choose(.challenger)
         let r = PackLogic.result(round: round(["a", "b", "c"]), duel: d, best: nil, favorites: [], unseen: ["a"])
-        #expect(r.winner == "c" && !r.candidates.contains("a"))
+        #expect(r.picks.contains("c") && !r.candidates.contains("a"))
         var both = Duel(contenders: ["x", "y"]); both.choose(.both)
         let u = PackLogic.result(round: round(["x", "y"]), duel: both, best: nil, favorites: [], unseen: ["x", "y"])
         var g = GameData(); g.record([u], at: .now)
@@ -144,5 +144,53 @@ struct BestOneGameTests {
         store.record([PackLogic.result(round: round(["a", "b"]), duel: d, best: nil, favorites: [], unseen: ["a", "b"])])
         #expect(store.skipped == ["a", "b"] && store.data.judged.isEmpty)
         #expect(PackLogic.similarRounds(groups: [group("g", ["a", "b"])], judged: store.skipped).isEmpty)
+    }
+
+    @Test func keepBothIsNotASinglePick() {
+        var d = Duel(contenders: ["a", "b"]); d.choose(.both)
+        let r = PackLogic.result(round: round(["a", "b"]), duel: d, best: BestShot(id: "a", reason: .sharpest), favorites: [])
+        #expect(r.picks == ["a", "b"] && !r.isCompared && !r.matchesAI && r.candidates.isEmpty)
+        var g = GameData(); g.record([r], at: .now)
+        #expect(g.album.map(\.id) == ["a", "b"])
+    }
+
+    @Test func neitherRejectsBothButNeverFavorites() {
+        var d = Duel(contenders: ["a", "b"]); d.choose(.neither)
+        #expect(d.isFinished && d.kept.isEmpty)
+        let r = PackLogic.result(round: round(["a", "b"]), duel: d, best: nil, favorites: [])
+        #expect(r.picks.isEmpty && r.candidates == ["a", "b"])
+        #expect(PackLogic.validatedDeletion(results: [r], restored: [], liveIDs: ["a", "b"]) == ["a", "b"])
+        #expect(PackLogic.validatedDeletion(results: [r], restored: ["a"], liveIDs: ["a", "b"]) == ["b"])
+        let f = PackLogic.result(round: round(["a", "b"]), duel: d, best: nil, favorites: ["a"])
+        #expect(f.candidates == ["b"])
+        var g = GameData(); g.record([r], at: .now)
+        #expect(g.album.isEmpty && g.judged == ["a", "b"] && g.points == 10)
+    }
+
+    @Test func neitherAsksAboutTheLastOne() {
+        var d = Duel(contenders: ["a", "b", "c"]); d.choose(.neither)
+        #expect(d.isLastOne && !d.isFinished && d.isShowing("c", nil))
+        var keep = d; keep.choose(.both)
+        #expect(keep.isFinished && keep.kept == ["c"])
+        var drop = d; drop.choose(.neither)
+        #expect(drop.isFinished && drop.kept.isEmpty && drop.rejected == ["a", "b", "c"])
+    }
+
+    @Test func neitherContinuesWithTheRemainingPair() {
+        var d = Duel(contenders: ["a", "b", "c", "d"]); d.choose(.neither)
+        #expect(d.isShowing("c", "d") && !d.isChampionJudged)
+        d.choose(.champion)
+        #expect(d.isFinished && d.kept == ["c"])
+    }
+
+    @Test func unloadedPhotoSurvivesNeither() {
+        var d = Duel(contenders: ["a", "b"]); d.choose(.neither, keepLoser: true)
+        #expect(d.isFinished && d.kept == ["a", "b"] && d.rejected.isEmpty)
+    }
+
+    @Test func memoryPhotosNeedAnExplicitNo() {
+        var d = Duel(contenders: ["a", "b", "c"]); d.choose(.champion); d.choose(.neither)
+        let r = PackLogic.result(round: round(["a", "b", "c"], .recent), duel: d, best: nil, favorites: [])
+        #expect(r.candidates == ["a", "c"])
     }
 }

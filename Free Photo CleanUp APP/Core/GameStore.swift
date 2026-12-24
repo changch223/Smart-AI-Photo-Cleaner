@@ -40,8 +40,8 @@ struct GameData: Codable, Equatable {
             } else {
                 memoryUsed.formUnion(r.round.contenders)
             }
-            if !r.unseen.contains(r.winner), !album.contains(where: { $0.id == r.winner }) {
-                album.append(AlbumEntry(id: r.winner, chosenAt: date))
+            for id in r.picks where !album.contains(where: { $0.id == id }) {
+                album.append(AlbumEntry(id: id, chosenAt: date))
             }
         }
         points += results.count * PackLogic.pointsPerRound

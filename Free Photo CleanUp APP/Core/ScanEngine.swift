@@ -387,7 +387,8 @@ final class ScanEngine: NSObject, ObservableObject, PHPhotoLibraryChangeObserver
             let epoch = publishEpoch
             lastPublishStart = Date()
             let snap = PublishSnapshot(index: index, liveScreenshotIDs: liveScreenshotIDs)
-            let result = await Task.detached(priority: .utility) { ScanEngine.compute(snap, flags: flags) }.value
+            // 最初の表示は待たせない（起動直後は広告などと重なり、低い優先度だと数秒遅れる）
+            let result = await Task.detached(priority: similarGroups.isEmpty ? .userInitiated : .utility) { ScanEngine.compute(snap, flags: flags) }.value
             if epoch != publishEpoch {
                 dirty.formUnion(flags)
                 continue

@@ -43,12 +43,21 @@ final class GameFlowUITests: XCTestCase {
         app.buttons["Undo"].tap()
         shot("duel")
 
-        var guardCount = 0
+        // 1 組目は写真を選び、2 組目は「どっちも残す」、3 組目は「どっちもいらない」
+        var guardCount = 0, roundsDone = 0
         while !app.staticTexts["Today’s photo taste"].exists, guardCount < 30 {
             guardCount += 1
-            if app.buttons["Next round"].exists { shot("reveal"); app.buttons["Next round"].tap() }
-            else if app.buttons["See results"].exists { app.buttons["See results"].tap() }
-            else { wait(photos); photos.element(boundBy: 0).tap() }
+            if app.buttons["Next round"].exists { shot("reveal"); roundsDone += 1; app.buttons["Next round"].tap() }
+            else if app.buttons["See results"].exists { shot("reveal"); app.buttons["See results"].tap() }
+            else {
+                wait(photos)
+                let last = app.buttons["Don’t need it"]
+                switch roundsDone {
+                case 0: photos.element(boundBy: 0).tap()
+                case 1: app.buttons["Keep both"].tap()
+                default: if last.exists { shot("lastone"); last.tap() } else { app.buttons["Neither"].tap() }
+                }
+            }
             _ = app.staticTexts["Today’s photo taste"].waitForExistence(timeout: 1)
         }
         XCTAssertTrue(app.staticTexts["Today’s photo taste"].exists)
@@ -85,7 +94,7 @@ final class GameFlowUITests: XCTestCase {
 
     @MainActor private func wait(_ photos: XCUIElementQuery) {
         let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-            photos.count == 2 && photos.element(boundBy: 0).isEnabled
+            photos.count >= 1 && photos.element(boundBy: 0).isEnabled
         }, object: nil)
         _ = XCTWaiter.wait(for: [ready], timeout: 10)
     }
