@@ -32,6 +32,10 @@ struct SettingsView: View {
         .navigationTitle(L("settings_title"))
         .navigationBarTitleDisplayMode(.inline)
         .task {
+            // 起動時に商品を読めなかった場合（圏外など）は、ここで読み直す
+            if purchase.product == nil, !purchase.isAdFree { await purchase.loadProduct() }
+        }
+        .task {
             // 表示するトグルは実際の通知許可状態に合わせる
             let state = await ReminderScheduler.effectiveState()
             reminderOn = state.isOn
