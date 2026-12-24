@@ -2,14 +2,14 @@
 
 ## 済み
 - 実装（対戦、答え合わせ、結果カード、ベストアルバム、見本つき初回画面、5 言語）
-- 単体テスト 41 件通過（QA 指摘 7 件の修正後）。Release のアーカイブ成功（4.0 / ビルド 1、アップロードはまだ）
-- ASC: バージョン 4.0 を作成。4 言語の文面、サブタイトル、審査メモを保存済み
+- 単体テスト 44 件と、初回起動から削除・アルバムまでの通しテスト（iPhone 17 Pro Max、iPhone SE）が通過
+- ASC: バージョン 4.0 の文面、サブタイトル、審査メモ、スクリーンショット（6.3 インチ、4 言語 × 6 枚）を保存済み。リリース方法は「承認後に自動」
 
 ## 残り
-1. `GameFlowUITests` を通す。まだ一度も最後まで通っていない（対戦、削除、アルバムの画面は目視も未確認）
-   - 流す前に写真の権限をリセット: `xcrun simctl privacy <UDID> reset photos CHIA.Free-Photo-CleanUp-APP`
-   - 専用シミュレータ: PhotoCleaner-4.0（見本写真入り）
-2. 修正後のコードをもう一度 QA にかける
-3. ストア画像を 4.0 の画面で撮り直す（`-uiRoute pack -packAuto <n>`、`-uiRoute album`）。ASC の 3.0 の画像を全言語、全サイズで差し替える（以前、古い画像が原因で却下された）
-4. アーカイブし直してアップロードし、ASC でビルドを選ぶ
-5. 審査へ提出
+1. Xcode に Apple ID でサインイン（Settings… → Accounts）。未サインインだと `exportArchive No Accounts` で失敗する
+2. Release をアーカイブし、`-exportArchive`（method: app-store-connect、destination: upload）でアップロード
+3. ASC でビルド 4.0 (1) を選び、審査へ提出
+
+## 撮り直すとき
+- 画面: `-storeShots YES -uiRoute pack -packAuto <n>`、`-uiRoute album`、`-uiRoute completion`
+- 通しテストの前に写真の権限をリセット: `xcrun simctl privacy <UDID> reset photos CHIA.Free-Photo-CleanUp-APP`
