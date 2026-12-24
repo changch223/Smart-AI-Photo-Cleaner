@@ -12,7 +12,8 @@ final class GameFlowUITests: XCTestCase {
 
     @MainActor func testPackFromFirstLaunchToDeletion() throws {
         let app = XCUIApplication()
-        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-storeShots", "YES"]
+        let arguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-storeShots", "YES"]
+        app.launchArguments = arguments + ["-slowGroups", "YES"]
         app.launch()
 
         let sample = app.buttons["Photo of a cat with open eyes"]
@@ -29,10 +30,27 @@ final class GameFlowUITests: XCTestCase {
             }
         }
 
-        // 似た写真が見つかるまで待つ
         let similar = NSPredicate(format: "label CONTAINS 'similar photos'")
+        // 初回の確認が終わる前に「あそぶ」を押しても、似た写真のパックになる
+        playEarly(app, similar)
+        shot("early_first")
+        app.terminate()
+        app.launchArguments = arguments
+        app.launch()
         XCTAssertTrue(app.buttons.containing(similar).firstMatch.waitForExistence(timeout: 60))
         shot("home")
+        Thread.sleep(forTimeInterval: 3)   // 索引の保存を待つ
+
+        // 次の起動で、保存済みの索引を読み終わる前に押しても同じ
+        app.terminate()
+        app.launchArguments = arguments + ["-slowGroups", "YES"]
+        app.launch()
+        playEarly(app, similar)
+        shot("early")
+        app.terminate()
+        app.launchArguments = arguments
+        app.launch()
+        XCTAssertTrue(app.buttons.containing(similar).firstMatch.waitForExistence(timeout: 60))
         app.buttons.containing(similar).firstMatch.tap()
 
         let photos = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Choose this photo'"))
@@ -47,8 +65,8 @@ final class GameFlowUITests: XCTestCase {
         var guardCount = 0, roundsDone = 0
         while !app.staticTexts["Today’s photo taste"].exists, guardCount < 30 {
             guardCount += 1
-            if app.buttons["Next round"].exists { shot("reveal"); roundsDone += 1; app.buttons["Next round"].tap() }
-            else if app.buttons["See results"].exists { shot("reveal"); app.buttons["See results"].tap() }
+            if app.buttons["Next round"].exists { shot("reveal"); roundsDone += 1; app.buttons["Next round"].tap(); _ = app.buttons["Next round"].waitForNonExistence(timeout: 3) }
+            else if app.buttons["See results"].exists { shot("reveal"); roundsDone += 1; app.buttons["See results"].tap() }
             else {
                 wait(photos)
                 let last = app.buttons["Don’t need it"]
@@ -78,8 +96,11 @@ final class GameFlowUITests: XCTestCase {
         let label = NSPredicate(format: "label IN {'Delete', '削除'}")
         let inSystem = springboard.buttons.matching(label).firstMatch
         let confirm = inSystem.waitForExistence(timeout: 10) ? inSystem : app.alerts.buttons.matching(label).firstMatch
-        Thread.sleep(forTimeInterval: 1.5)
-        confirm.tap()
+        for _ in 0..<5 where confirm.exists {
+            Thread.sleep(forTimeInterval: 1.5)   // 表示アニメーション中のタップは無視される
+            if confirm.exists { confirm.tap() }
+            _ = confirm.waitForNonExistence(timeout: 3)
+        }
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Recently Deleted'")).firstMatch.waitForExistence(timeout: 15))
         shot("completion")
 
@@ -88,8 +109,16 @@ final class GameFlowUITests: XCTestCase {
         let album = app.buttons["Best Album"]
         XCTAssertTrue(album.waitForExistence(timeout: 10))
         album.tap()
-        XCTAssertTrue(app.staticTexts["30"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["\(roundsDone * 10)"].waitForExistence(timeout: 5))
         shot("album")
+    }
+
+    @MainActor private func playEarly(_ app: XCUIApplication, _ similar: NSPredicate) {
+        let play = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Play'")).firstMatch
+        XCTAssertTrue(play.waitForExistence(timeout: 20))
+        XCTAssertFalse(app.buttons.containing(similar).firstMatch.exists)
+        play.tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Similar photos'")).firstMatch.waitForExistence(timeout: 45))
     }
 
     @MainActor private func wait(_ photos: XCUIElementQuery) {

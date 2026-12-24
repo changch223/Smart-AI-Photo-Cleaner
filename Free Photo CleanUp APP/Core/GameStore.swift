@@ -92,6 +92,8 @@ enum PackBuilder {
     /// 似た写真を優先し、足りない分を過去の同じ時期、最近の写真の順に補う
     @MainActor
     static func make() async -> [PackRound] {
+        await ScanEngine.shared.waitForGroups()
+        let hadNoGroups = ScanEngine.shared.similarGroups.isEmpty
         let store = GameStore.shared.data
         // 索引には、もう存在しない（または許可範囲外の）写真が残っていることがある
         var similar: [PackRound] = []
@@ -113,6 +115,8 @@ enum PackBuilder {
         let extra = await Task.detached(priority: .userInitiated) {
             memoryRounds(limit: missing, used: used, now: Date())
         }.value
+        // 作っている間に似た写真が見つかったら、空のパックにせず作り直す
+        if extra.isEmpty, hadNoGroups, !ScanEngine.shared.similarGroups.isEmpty { return await make() }
         return similar + extra
     }
 

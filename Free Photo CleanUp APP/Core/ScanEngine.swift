@@ -41,6 +41,8 @@ final class ScanEngine: NSObject, ObservableObject, PHPhotoLibraryChangeObserver
     @Published private(set) var runProcessed: Int = 0
     @Published private(set) var newSinceLastScan: Int = 0
     @Published private(set) var similarGroups: [SimilarGroup] = []
+    /// 起動後の確認が一度終わり、グループ分けの結果が確定したか
+    private(set) var groupsReady = false
     @Published private(set) var blurry: [SizedAsset] = []
     @Published private(set) var screenshots: [SizedAsset] = []
     @Published private(set) var largeVideos: [SizedAsset] = []
@@ -144,6 +146,7 @@ final class ScanEngine: NSObject, ObservableObject, PHPhotoLibraryChangeObserver
         newSinceLastScan = 0
         sinceLastSave = 0
         similarGroups = []
+        groupsReady = false
         blurry = []
         screenshots = []
         largeVideos = []
@@ -304,6 +307,7 @@ final class ScanEngine: NSObject, ObservableObject, PHPhotoLibraryChangeObserver
         Task { @MainActor [weak self] in
             guard let self else { return }
             await self.publishFinal()
+            self.groupsReady = true
             let blurryCount = self.index.assets.values.filter { $0.isBlurry && !$0.isScreenshot }.count
             Log.scan("run end duration=\(String(format: "%.1f", summary.duration))s processed=\(summary.processed) rate=\(String(format: "%.1f", summary.photosPerSecond))/s groups=\(self.similarGroups.count) blurry=\(blurryCount) thumbFailures=\(summary.thumbnailFailures)")
             Analytics.log("scan_finished", ["scanned": self.scannedCount, "processed": summary.processed])
@@ -357,6 +361,14 @@ final class ScanEngine: NSObject, ObservableObject, PHPhotoLibraryChangeObserver
         var screenshots: [SizedAsset]?
         var videos: [SizedAsset]?
         var groupMs: Double = 0
+    }
+
+    /// 起動直後に遊び始めても似た写真を出せるよう、見つかるか確認が終わるまで待つ（上限つき）
+    func waitForGroups(timeout: TimeInterval = 15) async {
+        let limit = Date().addingTimeInterval(timeout)
+        while similarGroups.isEmpty, !groupsReady, Date() < limit, !Task.isCancelled {
+            try? await Task.sleep(nanoseconds: 100_000_000)
+        }
     }
 
     private func requestPublish(_ flags: PublishFlags, force: Bool = false) {
@@ -428,6 +440,9 @@ final class ScanEngine: NSObject, ObservableObject, PHPhotoLibraryChangeObserver
         let index = snap.index
         if flags.contains(.groups) {
             let t0 = CFAbsoluteTimeGetCurrent()
+            #if DEBUG
+            if UserDefaults.standard.bool(forKey: "slowGroups") { Thread.sleep(forTimeInterval: 6) }
+            #endif
             r.groups = buildGroups(index)
             r.groupMs = (CFAbsoluteTimeGetCurrent() - t0) * 1000
         }

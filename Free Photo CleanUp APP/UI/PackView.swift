@@ -74,6 +74,10 @@ struct PackView: View {
             if let session { PackCandidatesView(results: session.results, restored: $restored) }
         }
         .task(id: packToken) { await load() }
+        // 「まだ写真がありません」の間に似た写真が見つかったら、そのままパックを始める
+        .onChange(of: engine.similarGroups.isEmpty) { _, isEmpty in
+            if !isEmpty, !isLoading, session == nil { packToken += 1 }
+        }
     }
 
     // MARK: 読み込みと進行
