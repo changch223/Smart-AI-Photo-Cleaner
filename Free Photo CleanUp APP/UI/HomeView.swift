@@ -11,6 +11,7 @@ struct HomeView: View {
     @EnvironmentObject private var access: PhotoAccess
     @EnvironmentObject private var purchase: PurchaseManager
     @EnvironmentObject private var router: Router
+    @EnvironmentObject private var game: GameStore
 
     private static let bannerHeight: CGFloat = portraitAnchoredAdaptiveBanner(width: UIScreen.main.bounds.width).size.height
 
@@ -24,6 +25,11 @@ struct HomeView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 14) {
+                packCard
+                ResultCard(icon: "book.closed", tint: .brand, title: L("album_title"),
+                           subtitle: game.data.album.isEmpty ? L("album_card_empty") : L("album_card_days", game.data.daysPlayed(inMonthOf: Date()))) {
+                    router.push(.album)
+                }
                 hero
                 ForEach(CleanupKind.allCases, id: \.self) { kind in
                     ResultCard(icon: kind.icon,
@@ -74,6 +80,44 @@ struct HomeView: View {
         }
     }
 
+    // MARK: - 今日のパック
+
+    private var packCard: some View {
+        let hasSimilar = !PackLogic.similarRounds(groups: engine.similarGroups, judged: game.data.judged, limit: 1).isEmpty
+        let playedToday = game.data.playedDays.contains(GameData.dayKey(Date()))
+        return Button { router.push(.pack) } label: {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 10) {
+                    CatIllustration(awake: false)
+                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .rotationEffect(.degrees(-3))
+                    CatIllustration()
+                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .rotationEffect(.degrees(3))
+                }
+                .frame(height: 128)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(L("pack_question"))
+                        .font(.system(.title, design: .rounded).weight(.bold))
+                    Text(hasSimilar ? L("home_pack_similar") : L("home_pack_memory"))
+                        .font(.subheadline)
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                Text(playedToday ? L("result_again") : L("pack_play"))
+                    .font(.headline)
+                    .foregroundStyle(Color.brand)
+                    .frame(maxWidth: .infinity, minHeight: 50)
+                    .background(Color.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            }
+            .foregroundStyle(Color.onBrand)
+            .padding(18)
+            .background(Color.brand, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        }
+        .buttonStyle(PressScaleStyle())
+    }
+
     // MARK: - Hero
 
     private var hero: some View {
@@ -100,6 +144,11 @@ struct HomeView: View {
                     .foregroundStyle(Color.secondary)
             case .idle:
                 EmptyView()
+            }
+            if engine.summary(for: .videos).count > 0 {
+                Text(L("home_videos_extra", ByteFormat.string(engine.summary(for: .videos).bytes)))
+                    .font(.footnote)
+                    .foregroundStyle(Color.secondary)
             }
             if engine.newSinceLastScan > 0 {
                 Text(L("home_new_since", engine.newSinceLastScan))

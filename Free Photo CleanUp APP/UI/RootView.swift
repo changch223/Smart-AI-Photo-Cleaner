@@ -56,6 +56,10 @@ struct RootView: View {
     @ViewBuilder
     private func destination(for route: Route) -> some View {
         switch route {
+        case .pack:
+            PackView()
+        case .album:
+            AlbumView()
         case .similar:
             SimilarReviewView()
         case .grid(let kind):
@@ -88,6 +92,12 @@ struct RootView: View {
         guard let i = args.firstIndex(of: "-uiRoute"), let name = args[safe: i + 1] else { return }
         try? await Task.sleep(nanoseconds: 600_000_000)
         switch name {
+        case "pack":
+            for _ in 0..<120 where engine.similarGroups.count < 3 {
+                try? await Task.sleep(nanoseconds: 500_000_000)
+            }
+            router.path = [.pack]
+        case "album": router.path = [.album]
         case "similar": router.path = [.similar]
         case "blurry": router.path = [.grid(.blurry)]
         case "screenshots": router.path = [.grid(.screenshots)]

@@ -82,7 +82,7 @@ struct PreviewPager: View {
 
 // MARK: - ピンチ拡大
 
-private struct ZoomablePhoto: View {
+struct ZoomablePhoto: View {
     let id: String
     @State private var scale: CGFloat = 1
     @State private var baseScale: CGFloat = 1

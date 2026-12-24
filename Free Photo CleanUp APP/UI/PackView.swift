@@ -1,0 +1,609 @@
+//
+//  PackView.swift
+//  Free Photo CleanUp APP
+//
+//  今日のパック：どっちを選ぶ？ → 答え合わせ → 結果 → （任意で）整理候補の確認と削除
+//
+
+import SwiftUI
+
+struct PackView: View {
+    @EnvironmentObject private var engine: ScanEngine
+    @EnvironmentObject private var router: Router
+    @EnvironmentObject private var store: GameStore
+
+    @State private var session: PackSession?
+    @State private var isLoading = true
+    @State private var isRevealing = false
+    @State private var loaded = Set<String>()
+    @State private var failed = Set<String>()
+    @State private var loadedToken: Int?
+    @ObservedObject private var meta = AssetMeta.shared   // 日付が取得できたら再描画
+    @State private var zoom: ZoomTarget?
+    @State private var showDiscard = false
+    @State private var showCandidates = false
+    @State private var shareImage: Image?
+    @State private var packToken = 0
+
+    private struct ZoomTarget: Identifiable { let id: String }
+
+    private var hasProgress: Bool {
+        guard let session else { return false }
+        return session.stage != .result && session.canUndo
+    }
+
+    var body: some View {
+        ZStack {
+            Color.appBackground.ignoresSafeArea()
+            if isLoading {
+                ProgressView()
+            } else if let session {
+                switch session.stage {
+                case .duel: duelPage(session)
+                case .reveal: revealPage(session)
+                case .result: resultPage(session)
+                }
+            } else {
+                emptyPage
+            }
+        }
+        .navigationTitle(L("pack_title"))
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(true)
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button(L("close")) { if hasProgress { showDiscard = true } else { router.popToRoot() } }
+                    .frame(minHeight: 44)
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                if let session, session.stage != .result {
+                    Text(L("review_position", session.index + 1, session.rounds.count))
+                        .font(.subheadline)
+                        .monospacedDigit()
+                        .foregroundStyle(Color.secondary)
+                }
+            }
+        }
+        .confirmationDialog(L("pack_leave_title"), isPresented: $showDiscard, titleVisibility: .visible) {
+            Button(L("pack_leave"), role: .destructive) { router.popToRoot() }
+            Button(L("review_continue"), role: .cancel) {}
+        }
+        .fullScreenCover(item: $zoom) { PhotoViewer(id: $0.id) }
+        .navigationDestination(isPresented: $showCandidates) {
+            if let session { PackCandidatesView(results: session.results) }
+        }
+        .task(id: packToken) { await load() }
+    }
+
+    // MARK: 読み込みと進行
+
+    private func load() async {
+        // アルバムや整理候補から戻ったときは、今のパックをそのまま見せる
+        guard loadedToken != packToken else { return }
+        let token = packToken
+        isLoading = true
+        shareImage = nil
+        loaded = []
+        failed = []
+        let rounds = await PackBuilder.make()
+        guard !Task.isCancelled else { return }
+        session = PackSession(rounds: rounds)
+        loadedToken = token
+        isLoading = false
+        Analytics.log("pack_started", ["rounds": rounds.count, "similar": rounds.filter { $0.kind == .similar }.count])
+        // 答え合わせを待たせないよう、先に計算しておく（結果は BestShotPicker がキャッシュする）
+        for r in rounds { _ = await BestShotPicker.pick(from: r.contenders) }
+        #if DEBUG
+        await autoplay()
+        #endif
+    }
+
+    private func choose(_ choice: Duel.Choice) {
+        guard !isRevealing, session?.stage == .duel else { return }
+        Haptics.impact()
+        var choice = choice
+        var keepLoser = false
+        if let duel = session?.duel, let challenger = duel.challenger {
+            // 読み込めなかった写真は勝たせず、必ず残す
+            let championFailed = failed.contains(duel.champion), challengerFailed = failed.contains(challenger)
+            keepLoser = championFailed || challengerFailed
+            if choice == .both, championFailed, !challengerFailed { choice = .challenger }
+        }
+        withAnimation(.snappy(duration: 0.25)) { session?.choose(choice, keepLoser: keepLoser) }
+        guard let s = session, s.duel.isFinished else { return }
+        isRevealing = true
+        Task {
+            let best = await BestShotPicker.pick(from: s.round.contenders)
+            let favorites = await BestShotPicker.currentFavorites(in: s.round.contenders)
+            Haptics.success()
+            withAnimation(.snappy(duration: 0.3)) { session?.reveal(best: best, favorites: favorites, unseen: failed) }
+            isRevealing = false
+        }
+    }
+
+    private func advance() {
+        guard session?.stage == .reveal else { return }
+        withAnimation(.snappy(duration: 0.25)) { session?.advance() }
+        guard let s = session, s.stage == .result else { return }
+        store.record(s.results)
+        shareImage = ShareCard.render(type: PackLogic.tasteType(s.results), results: s.results)
+        Analytics.log("pack_finished", ["rounds": s.results.count, "matches": s.results.filter(\.matchesAI).count])
+    }
+
+    private func undo() {
+        guard !isRevealing else { return }
+        Haptics.selection()
+        withAnimation(.snappy(duration: 0.2)) { session?.undo() }
+    }
+
+    private func kindText(_ round: PackRound) -> String {
+        switch round.kind {
+        case .similar: return L("pack_kind_similar")
+        case .memory(let years): return years == 1 ? L("pack_kind_memory_one") : L("pack_kind_memory", years)
+        case .recent: return L("pack_kind_recent")
+        }
+    }
+
+    // MARK: 対戦
+
+    private func duelPage(_ s: PackSession) -> some View {
+        let duel = s.duel
+        // 両方の読み込みが終わってから選べる。失敗した写真自体は選べない
+        let settled = loaded.union(failed)
+        let ready = duel.challenger.map { settled.contains(duel.champion) && settled.contains($0) } ?? false
+        return VStack(spacing: 12) {
+            VStack(spacing: 2) {
+                Text(L("pack_question"))
+                    .font(.system(.title, design: .rounded).weight(.bold))
+                Text(L("pack_round_info", kindText(s.round), min(duel.matchNumber, duel.matchCount), duel.matchCount))
+                    .font(.subheadline)
+                    .foregroundStyle(Color.secondary)
+            }
+            .multilineTextAlignment(.center)
+
+            GeometryReader { geo in
+                let layout = geo.size.width > geo.size.height
+                    ? AnyLayout(HStackLayout(spacing: 10)) : AnyLayout(VStackLayout(spacing: 10))
+                layout {
+                    contender(duel.champion, label: duel.matchNumber > 1 ? L("pack_champion") : nil, ready: ready) { choose(.champion) }
+                    if let challenger = duel.challenger {
+                        contender(challenger, label: duel.matchNumber > 1 ? L("pack_challenger") : nil, ready: ready) { choose(.challenger) }
+                    }
+                }
+            }
+            .overlay { if isRevealing { ProgressView().controlSize(.large) } }
+
+            HStack(spacing: 10) {
+                undoButton(s)
+                Button(L("pack_both")) { choose(.both) }
+                    .buttonStyle(GhostButtonStyle())
+                    .disabled(!ready || isRevealing || duel.isFinished)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.bottom, 8)
+    }
+
+    private func contender(_ id: String, label: String?, ready: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            DuelPhoto(id: id) { ok in
+                if ok { loaded.insert(id); failed.remove(id) } else { failed.insert(id) }
+            }
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Color.hairline, lineWidth: 1)
+                }
+                .overlay(alignment: .bottomLeading) {
+                    if let label {
+                        CapsuleLabel(text: label, fill: .brand, foreground: .onBrand).padding(10)
+                    }
+                }
+                .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        }
+        .buttonStyle(PressScaleStyle())
+        .disabled(!ready || isRevealing || failed.contains(id))
+        .accessibilityLabel(L("pack_choose_a11y", AssetMeta.dateString(id)))
+        .overlay(alignment: .topTrailing) {
+            Button { zoom = ZoomTarget(id: id) } label: {
+                Image(systemName: "arrow.up.left.and.arrow.down.right")
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(Color.white)
+                    .frame(width: 32, height: 32)
+                    .background(Color.black.opacity(0.5), in: Circle())
+                    .frame(width: 48, height: 48)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(L("grid_a11y_preview"))
+        }
+        .id(id)
+        .transition(.scale(scale: 0.92).combined(with: .opacity))
+    }
+
+    private func undoButton(_ s: PackSession) -> some View {
+        Button(L("pack_undo"), action: undo)
+            .buttonStyle(GhostButtonStyle())
+            .disabled(!s.canUndo || isRevealing)
+    }
+
+    // MARK: 答え合わせ
+
+    @ViewBuilder
+    private func revealPage(_ s: PackSession) -> some View {
+        if let r = s.results.last {
+            VStack(spacing: 0) {
+                ScrollView {
+                    VStack(spacing: 16) {
+                        Text(r.matchesAI ? L("reveal_same") : L("reveal_yours"))
+                            .font(.system(.title, design: .rounded).weight(.bold))
+                            .multilineTextAlignment(.center)
+                        HStack(alignment: .top, spacing: 12) {
+                            revealPhoto(r.winner, L("reveal_you"))
+                            if let ai = r.aiPick { revealPhoto(ai, L("reveal_ai")) }
+                        }
+                        VStack(alignment: .leading, spacing: 6) {
+                            if let reason = r.reason {
+                                Text(L("reveal_reason", reason.text)).font(.headline)
+                            }
+                            Text(r.matchesAI ? L("reveal_same_body") : L("reveal_yours_body"))
+                                .font(.subheadline)
+                            Text(r.candidates.isEmpty ? L("reveal_kept_all") : L("reveal_candidates", r.kept.count, r.candidates.count))
+                                .font(.subheadline)
+                                .foregroundStyle(Color.secondary)
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .cardSurface(padding: 16)
+                    }
+                    .padding(16)
+                }
+                VStack(spacing: 10) {
+                    Button(s.isLastRound ? L("reveal_result") : L("reveal_next"), action: advance)
+                        .buttonStyle(PrimaryButtonStyle())
+                    undoButton(s)
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+            }
+        }
+    }
+
+    private func revealPhoto(_ id: String, _ caption: String) -> some View {
+        VStack(spacing: 8) {
+            Color.clear.aspectRatio(0.8, contentMode: .fit)
+                .overlay { AssetImage(id: id, side: 240) }
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            Text(caption).font(.subheadline.weight(.semibold))
+        }
+        .frame(maxWidth: 240)
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: 結果
+
+    private func resultPage(_ s: PackSession) -> some View {
+        let type = PackLogic.tasteType(s.results)
+        let candidates = s.results.flatMap(\.candidates).count
+        return ScrollView {
+            VStack(spacing: 14) {
+                VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(L("result_label")).font(.subheadline)
+                        Text(type.title).font(.system(.largeTitle, design: .rounded).weight(.bold))
+                            .minimumScaleFactor(0.7)
+                        Text(type.detail).font(.subheadline)
+                    }
+                    HStack(spacing: 8) {
+                        ForEach(s.results, id: \.round.id) { r in
+                            Color.clear.aspectRatio(1, contentMode: .fit)
+                                .overlay { AssetImage(id: r.winner, side: 120) }
+                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        }
+                    }
+                    .accessibilityHidden(true)
+                    ResultNumbers(results: s.results)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .foregroundStyle(Color.onBrand)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(18)
+                .background(Color.brand, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+
+                if let shareImage {
+                    ShareLink(item: shareImage, preview: SharePreview(L("share_title", type.title), image: shareImage)) {
+                        Label(L("result_share"), systemImage: "square.and.arrow.up")
+                    }
+                    .buttonStyle(PrimaryButtonStyle())
+                    Text(L("result_share_note"))
+                        .font(.footnote)
+                        .foregroundStyle(Color.secondary)
+                }
+
+                ResultCard(icon: "book.closed", tint: .brand, title: L("album_title"),
+                           subtitle: L("result_album_added")) { router.push(.album) }
+
+                if candidates > 0 {
+                    ResultCard(icon: "tray", tint: .caution, title: L("result_candidates", candidates),
+                               subtitle: L("result_candidates_sub")) { showCandidates = true }
+                }
+
+                Button(L("result_again")) { packToken += 1 }
+                    .buttonStyle(GhostButtonStyle())
+                Button(L("done_home")) { router.popToRoot() }
+                    .font(.headline)
+                    .frame(minHeight: 44)
+            }
+            .padding(16)
+        }
+    }
+
+    private var emptyPage: some View {
+        VStack(spacing: 16) {
+            CatIllustration(awake: false)
+                .frame(width: 160, height: 160)
+                .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+            Text(L("pack_empty_title")).font(.title3.weight(.bold))
+            Text(engine.phase == .scanning ? L("pack_empty_scanning") : L("pack_empty_body"))
+                .font(.subheadline)
+                .foregroundStyle(Color.secondary)
+            Button(L("done_home")) { router.popToRoot() }
+                .buttonStyle(PrimaryButtonStyle())
+        }
+        .multilineTextAlignment(.center)
+        .padding(24)
+    }
+
+    #if DEBUG
+    /// 撮影・確認用: `-packAuto <n>` で n 回だけ自動で進める（末尾が最新）
+    private func autoplay() async {
+        let steps = UserDefaults.standard.integer(forKey: "packAuto")
+        for i in 0..<max(0, steps) {
+            try? await Task.sleep(nanoseconds: 900_000_000)
+            guard let s = session else { return }
+            switch s.stage {
+            case .duel: choose(i % 2 == 0 ? .challenger : .champion)
+            case .reveal: advance()
+            case .result: return
+            }
+        }
+    }
+    #endif
+}
+
+struct ResultNumbers: View {
+    let results: [RoundResult]
+
+    var body: some View {
+        let compared = results.filter { $0.aiPick != nil }
+        HStack(alignment: .top) {
+            number("\(results.count * PackLogic.pointsPerRound)", L("result_points"))
+            number("\(compared.filter(\.matchesAI).count)/\(compared.count)", L("result_matches"))
+            number("\(results.reduce(0) { $0 + $1.kept.count })", L("result_kept"))
+        }
+    }
+
+    private func number(_ value: String, _ label: String) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(value).font(.system(.title2, design: .rounded).weight(.bold)).monospacedDigit()
+            Text(label).font(.footnote)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+extension TasteType {
+    var title: String { L("taste_\(rawValue)") }
+    var detail: String { L("taste_\(rawValue)_body") }
+}
+
+extension BestShotReason {
+    var text: String {
+        switch self {
+        case .favorite: return L("review_reason_favorite")
+        case .sharpest: return L("review_reason_sharpest")
+        case .bestFace: return L("review_reason_face")
+        }
+    }
+}
+
+struct PressScaleStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+    }
+}
+
+/// 全体が見えるように収め、余白は同じ写真をぼかして埋める。表示できるまでは選べない
+private struct DuelPhoto: View {
+    let id: String
+    let onSettled: (Bool) -> Void
+    @Environment(\.displayScale) private var displayScale
+    @State private var image: UIImage?
+    @State private var didFail = false
+
+    var body: some View {
+        Color.surfaceAlt
+            .overlay {
+                if let image {
+                    Image(uiImage: image).resizable().scaledToFill().blur(radius: 24).opacity(0.5)
+                }
+            }
+            .overlay {
+                if let image {
+                    Image(uiImage: image).resizable().scaledToFit()
+                } else if didFail {
+                    Label(L("pack_photo_failed"), systemImage: "icloud.slash")
+                        .font(.footnote)
+                        .foregroundStyle(Color.secondary)
+                } else {
+                    ProgressView()
+                }
+            }
+            .clipped()
+            .task(id: id) {
+                let px = UIScreen.main.bounds.width * displayScale
+                let result = await PhotoImageLoader.shared.image(for: id, targetSize: CGSize(width: px, height: px), contentMode: .aspectFit)
+                guard !Task.isCancelled else { return }
+                image = result
+                didFail = result == nil
+                onSettled(result != nil)
+            }
+    }
+}
+
+// MARK: - 整理候補の確認
+
+struct PackCandidatesView: View {
+    let results: [RoundResult]
+    @EnvironmentObject private var engine: ScanEngine
+    @EnvironmentObject private var router: Router
+    @State private var restored = Set<String>()
+    @ObservedObject private var meta = AssetMeta.shared
+    @State private var isDeleting = false
+    @State private var notice: String?
+    @State private var zoom: String?
+
+    private var all: [String] { results.flatMap(\.candidates) }
+    private var toDelete: [String] { all.filter { !restored.contains($0) } }
+    private var bytes: Int64 { toDelete.reduce(Int64(0)) { $0 + engine.size(of: $1) } }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(L("candidates_hint"))
+                    .font(.subheadline)
+                    .foregroundStyle(Color.secondary)
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
+                    ForEach(all, id: \.self) { cell($0) }
+                }
+            }
+            .padding(16)
+        }
+        .background(Color.appBackground)
+        .navigationTitle(L("candidates_title"))
+        .navigationBarTitleDisplayMode(.inline)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            Button(L("review_delete_n", toDelete.count, ByteFormat.string(bytes))) { Task { await performDelete() } }
+                .buttonStyle(DestructiveButtonStyle())
+                .disabled(toDelete.isEmpty || isDeleting)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .background(.bar)
+        }
+        .alert(L("delete_failed_title"), isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } })) {
+            Button(L("ok"), role: .cancel) {}
+        } message: { Text(notice ?? "") }
+        .fullScreenCover(isPresented: Binding(get: { zoom != nil }, set: { if !$0 { zoom = nil } })) {
+            if let zoom { PhotoViewer(id: zoom) }
+        }
+    }
+
+    private func cell(_ id: String) -> some View {
+        let kept = restored.contains(id)
+        return Color.clear.aspectRatio(1, contentMode: .fit)
+            .overlay { AssetImage(id: id, side: 130) }
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(kept ? Color.brand : Color.danger, lineWidth: 3)
+            }
+            .overlay(alignment: .topTrailing) {
+                CornerBadge(systemName: kept ? "checkmark" : "trash", color: kept ? .brand : .danger, size: 24).padding(6)
+            }
+            .contentShape(Rectangle())
+            .onTapGesture { toggle(id) }
+            .onLongPressGesture(minimumDuration: 0.4) { zoom = id }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(AssetMeta.dateString(id)), \(kept ? L("a11y_kept") : L("a11y_will_delete"))")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { toggle(id) }
+            .accessibilityAction(named: L("grid_a11y_preview")) { zoom = id }
+    }
+
+    private func toggle(_ id: String) {
+        guard !isDeleting else { return }
+        Haptics.selection()
+        if restored.contains(id) { restored.remove(id) } else { restored.insert(id) }
+    }
+
+    private func performDelete() async {
+        guard !toDelete.isEmpty, !isDeleting else { return }
+        isDeleting = true
+        defer { isDeleting = false }
+        let live = await DeletionService.existingIDs(among: results.flatMap(\.round.contenders))
+        // 選んだあとで「お気に入り」にした写真も守る
+        restored.formUnion(await BestShotPicker.currentFavorites(in: toDelete))
+        let ids = PackLogic.validatedDeletion(results: results, restored: restored, liveIDs: live)
+        guard !ids.isEmpty else { notice = L("review_nothing_staged"); return }
+        switch await DeletionService.delete(ids: ids, kind: "pack") {
+        case .deleted(let count, let bytes):
+            router.push(.completion(count: count, bytes: bytes, kind: .similar))
+        case .cancelled: break
+        case .failed(let message): notice = message
+        }
+    }
+}
+
+// MARK: - 1 枚を大きく見る
+
+struct PhotoViewer: View {
+    let id: String
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        ZStack {
+            Color.black.ignoresSafeArea()
+            ZoomablePhoto(id: id).ignoresSafeArea()
+        }
+        .overlay(alignment: .topLeading) {
+            Button(L("close")) { dismiss() }
+                .font(.headline)
+                .foregroundStyle(Color.white)
+                .padding(.horizontal, 16)
+                .frame(minHeight: 44)
+                .background(Color.black.opacity(0.5), in: Capsule())
+                .padding(12)
+        }
+        .preferredColorScheme(.dark)
+    }
+}
+
+// MARK: - 共有カード（ユーザーの写真は入れない）
+
+struct ShareCard: View {
+    let type: TasteType
+    let results: [RoundResult]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            CatIllustration()
+                .frame(width: 312, height: 220)
+                .clipShape(RoundedRectangle(cornerRadius: 20))
+            Text(L("result_label")).font(.system(size: 16, weight: .medium))
+            Text(type.title).font(.system(size: 34, weight: .bold, design: .rounded))
+                .lineLimit(1).minimumScaleFactor(0.6)
+            Text(type.detail).font(.system(size: 15)).fixedSize(horizontal: false, vertical: true)
+            ResultNumbers(results: results)
+            Text(verbatim: Self.appName).font(.system(size: 14, weight: .semibold)).opacity(0.85)
+        }
+        .foregroundStyle(Color.white)
+        .padding(24)
+        .frame(width: 360, alignment: .leading)
+        .background(Color(red: 8 / 255, green: 127 / 255, blue: 112 / 255))
+        .environment(\.dynamicTypeSize, .large)
+    }
+
+    static var appName: String {
+        Bundle.main.localizedInfoDictionary?["CFBundleDisplayName"] as? String
+            ?? Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String ?? ""
+    }
+
+    @MainActor
+    static func render(type: TasteType, results: [RoundResult]) -> Image? {
+        let r = ImageRenderer(content: ShareCard(type: type, results: results))
+        r.scale = 3
+        return r.uiImage.map { Image(uiImage: $0) }
+    }
+}

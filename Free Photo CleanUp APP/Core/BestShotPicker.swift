@@ -39,14 +39,22 @@ enum BestShotPicker {
         // 銳利度來自主執行緒上的 ScanEngine
         let sharp: [String: Float] = await MainActor.run {
             var d: [String: Float] = [:]
-            for id in ids { d[id] = ScanEngine.shared.sharpness(of: id) ?? 0 }
+            for id in ids { if let s = ScanEngine.shared.sharpness(of: id) { d[id] = s } }
             return d
         }
+        let unmeasured = ids.filter { sharp[$0] == nil }
 
         let result: BestShot? = await Task.detached(priority: .userInitiated) {
-            await compute(ids: ids, sharp: sharp)
+            // 未スキャンの写真は、ここで鮮明さを測る
+            var sharp = sharp
+            for id in unmeasured {
+                if let cg = await PhotoImageLoader.shared.image(for: id, targetSize: CGSize(width: 224, height: 224),
+                                                                allowNetwork: false)?.cgImage,
+                   let m = BlurDetector.measure(cg) { sharp[id] = m.variance }
+            }
+            return await compute(ids: ids, sharp: sharp)
         }.value
-        if let result { cache.set(key, result) }
+        if let result, unmeasured.isEmpty { cache.set(key, result) }
         return result
     }
 
@@ -56,6 +64,12 @@ enum BestShotPicker {
         var keep = favorites
         if let best { keep.insert(best.id) }
         return (best, keep)
+    }
+
+    /// いま「お気に入り」になっている写真（キャッシュしない）
+    static func currentFavorites(in ids: [String]) async -> Set<String> {
+        guard !ids.isEmpty else { return [] }
+        return await Task.detached(priority: .userInitiated) { favoriteIDs(in: ids) }.value
     }
 
     // MARK: - Private

@@ -35,6 +35,8 @@ enum CleanupKind: String, Hashable, CaseIterable {
 }
 
 enum Route: Hashable {
+    case pack
+    case album
     case similar
     case grid(CleanupKind)
     case completion(count: Int, bytes: Int64, kind: CleanupKind)

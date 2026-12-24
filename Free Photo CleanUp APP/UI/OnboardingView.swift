@@ -8,12 +8,13 @@ import Photos
 
 struct OnboardingView: View {
     @EnvironmentObject private var access: PhotoAccess
+    @State private var picked: Bool?
 
     var body: some View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(spacing: 20) {
-                    illustration
+                    sample
                         .padding(.top, 24)
                     Text(L("onb_title"))
                         .font(.title2.weight(.bold))
@@ -45,26 +46,45 @@ struct OnboardingView: View {
         .background(Color.appBackground)
     }
 
-    private var illustration: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .fill(Color.brandSoft)
-                .frame(width: 130, height: 150)
-                .overlay(Image(systemName: "photo").font(.system(size: 44)).foregroundStyle(Color.brand.opacity(0.6)))
-                .rotationEffect(.degrees(-8))
-                .offset(x: -34, y: 6)
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .fill(Color.surface)
-                .frame(width: 130, height: 150)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Color.hairline, lineWidth: 1)
-                )
-                .overlay(Image(systemName: "lock.shield.fill").font(.system(size: 48)).foregroundStyle(Color.brand))
-                .rotationEffect(.degrees(7))
-                .offset(x: 30, y: -4)
+    /// 見本で 1 回だけ遊べる。選ばなくても先へ進める
+    private var sample: some View {
+        VStack(spacing: 12) {
+            Text(L("pack_question"))
+                .font(.system(.title, design: .rounded).weight(.bold))
+            HStack(spacing: 12) {
+                sampleCard(awake: false)
+                sampleCard(awake: true)
+            }
+            .frame(height: 170)
+            Text(picked == nil ? L("onb_sample_hint") : L("onb_sample_done"))
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color.brand)
+                .multilineTextAlignment(.center)
         }
-        .frame(height: 180)
-        .accessibilityHidden(true)
+    }
+
+    private func sampleCard(awake: Bool) -> some View {
+        let chosen = picked == awake
+        return Button {
+            Haptics.success()
+            withAnimation(.bouncy(duration: 0.35)) { picked = awake }
+        } label: {
+            CatIllustration(awake: awake)
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .overlay {
+                    if chosen {
+                        RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Color.brand, lineWidth: 5)
+                    }
+                }
+                .overlay(alignment: .topTrailing) {
+                    if chosen { CornerBadge(systemName: "checkmark", color: .brand, size: 30).padding(8) }
+                }
+                .opacity(picked == nil || chosen ? 1 : 0.5)
+                .scaleEffect(chosen ? 1.03 : 1)
+        }
+        .buttonStyle(PressScaleStyle())
+        .accessibilityLabel(awake ? L("onb_sample_awake") : L("onb_sample_asleep"))
+        .accessibilityAddTraits(chosen ? .isSelected : [])
     }
 
     private func point(_ icon: String, _ text: String) -> some View {

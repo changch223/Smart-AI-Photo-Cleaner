@@ -20,6 +20,7 @@ struct Free_Photo_CleanUp_APPApp: App {
     @StateObject private var photoAccess = PhotoAccess()
     @StateObject private var engine = ScanEngine.shared
     @StateObject private var purchase = PurchaseManager.shared
+    @StateObject private var game = GameStore.shared
 
     init() {
         LibraryIndexStore.removeLegacyFilesOnce()
@@ -36,6 +37,7 @@ struct Free_Photo_CleanUp_APPApp: App {
                 .environmentObject(engine)
                 .environmentObject(photoAccess)
                 .environmentObject(purchase)
+                .environmentObject(game)
         }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
