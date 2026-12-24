@@ -323,6 +323,7 @@ private struct GroupReviewPage: View {
         case .favorite: return L("review_reason_favorite")
         case .sharpest: return L("review_reason_sharpest")
         case .bestFace: return L("review_reason_face")
+        case .overall: return L("review_reason_overall")
         }
     }
 

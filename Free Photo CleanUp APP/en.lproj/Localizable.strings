@@ -47,6 +47,7 @@
 "review_info_short" = "%@ · %d photos";
 "review_reason_favorite" = "Marked as favorite";
 "review_reason_sharpest" = "Sharpest";
+"review_reason_overall" = "Best overall";
 "review_reason_face" = "Best faces";
 "review_confirm_next" = "Confirm & next (%d to delete)";
 "review_confirm_next_none" = "Confirm & next";

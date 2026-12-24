@@ -8,11 +8,13 @@ import Photos
 import UIKit
 import Vision
 
-enum BestShotReason: String { case favorite, sharpest, bestFace }
+enum BestShotReason: String { case favorite, sharpest, bestFace, overall }
 
 struct BestShot: Equatable {
     let id: String
     let reason: BestShotReason
+    /// 全員の鮮明さを測れたか。false なら比較の根拠がない
+    var isMeasured = true
 }
 
 enum BestShotPicker {
@@ -44,7 +46,7 @@ enum BestShotPicker {
         }
         let unmeasured = ids.filter { sharp[$0] == nil }
 
-        let result: BestShot? = await Task.detached(priority: .userInitiated) {
+        let (result, complete): (BestShot?, Bool) = await Task.detached(priority: .userInitiated) {
             // 未スキャンの写真は、ここで鮮明さを測る
             var sharp = sharp
             for id in unmeasured {
@@ -52,9 +54,12 @@ enum BestShotPicker {
                                                                 allowNetwork: false)?.cgImage,
                    let m = BlurDetector.measure(cg) { sharp[id] = m.variance }
             }
-            return await compute(ids: ids, sharp: sharp)
+            var best = await compute(ids: ids, sharp: sharp)
+            let complete = ids.allSatisfy { sharp[$0] != nil }
+            if best?.reason != .favorite { best?.isMeasured = complete }
+            return (best, complete)
         }.value
-        if let result, unmeasured.isEmpty { cache.set(key, result) }
+        if let result, complete { cache.set(key, result) }
         return result
     }
 
@@ -127,7 +132,8 @@ enum BestShotPicker {
         }
         func score(_ m: Member) -> Float { 0.5 * normSharp(m.id) + 0.5 * (faces[m.id] ?? 0) }
         let winner = members.min { better($0, $1, score($0), score($1)) }!
-        let reason: BestShotReason = (faces[winner.id] ?? 0) >= topFace ? .bestFace : .sharpest
+        let reason: BestShotReason = (faces[winner.id] ?? 0) >= topFace ? .bestFace
+            : (sharp[winner.id] ?? 0) >= hi ? .sharpest : .overall
         let detail = members.map { "\(Log.short($0.id)):sharp=\(fmt(sharp[$0.id] ?? 0)),face=\(fmt(faces[$0.id] ?? 0)),score=\(fmt(score($0)))" }.joined(separator: " ")
         Log.review("bestshot members=\(members.count) chosen=\(Log.short(winner.id)) reason=\(reason.rawValue) scores=[\(detail)]")
         return BestShot(id: winner.id, reason: reason)

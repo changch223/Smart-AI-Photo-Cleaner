@@ -54,6 +54,9 @@ final class GameStore: ObservableObject {
     static let shared = GameStore()
 
     @Published private(set) var data: GameData
+    /// 読み込めなかった写真。同じ組が続けて出ないよう、この起動中だけ後回しにする
+    private(set) var skipped = Set<String>()
+    var albumIDs: Set<String> { Set(data.album.map(\.id)) }
     private let url: URL
 
     init(url: URL? = nil) {
@@ -64,6 +67,7 @@ final class GameStore: ObservableObject {
 
     func record(_ results: [RoundResult], at date: Date = Date()) {
         data.record(results, at: date)
+        for r in results { skipped.formUnion(r.unseen) }
         save()
     }
 
@@ -96,7 +100,7 @@ enum PackBuilder {
             let groups = gone.isEmpty ? ScanEngine.shared.similarGroups : ScanEngine.shared.similarGroups.map { g in
                 SimilarGroup(id: g.id, assetIDs: g.assetIDs.filter { !gone.contains($0) }, totalBytes: 0, deletableBytes: 0)
             }
-            similar = PackLogic.similarRounds(groups: groups, judged: store.judged)
+            similar = PackLogic.similarRounds(groups: groups, judged: store.judged.union(GameStore.shared.skipped))
             let ids = Set(similar.flatMap(\.contenders))
             let missing = ids.subtracting(await DeletionService.existingIDs(among: Array(ids)))
             if missing.isEmpty { break }

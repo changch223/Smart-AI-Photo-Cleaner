@@ -83,7 +83,7 @@ struct HomeView: View {
     // MARK: - 今日のパック
 
     private var packCard: some View {
-        let hasSimilar = !PackLogic.similarRounds(groups: engine.similarGroups, judged: game.data.judged, limit: 1).isEmpty
+        let hasSimilar = !PackLogic.similarRounds(groups: engine.similarGroups, judged: game.data.judged.union(game.skipped), limit: 1).isEmpty
         let playedToday = game.data.playedDays.contains(GameData.dayKey(Date()))
         return Button { router.push(.pack) } label: {
             VStack(alignment: .leading, spacing: 14) {

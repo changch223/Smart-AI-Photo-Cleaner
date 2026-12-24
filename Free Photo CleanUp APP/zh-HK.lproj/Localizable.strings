@@ -47,6 +47,7 @@
 "review_info_short" = "%@ · %d 張";
 "review_reason_favorite" = "已加入喜愛項目";
 "review_reason_sharpest" = "最清晰";
+"review_reason_overall" = "整體效果最好";
 "review_reason_face" = "人臉拍得最好";
 "review_confirm_next" = "確認並繼續（預計刪除 %d 張）";
 "review_confirm_next_none" = "確認並繼續";

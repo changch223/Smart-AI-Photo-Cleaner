@@ -33,6 +33,8 @@ struct Duel: Equatable {
     var champion: String { contenders[championIndex] }
     var challenger: String? { contenders[safe: nextIndex] }
     var matchNumber: Int { nextIndex }
+    /// 画面に出していた 2 枚が、いまの対戦と同じか（連打や同時タップの 2 回目を弾く）
+    func isShowing(_ a: String, _ b: String) -> Bool { champion == a && challenger == b }
     var matchCount: Int { contenders.count - 1 }
     /// 勝者と「どっちも」で残した写真。必ず 1 枚以上
     var kept: Set<String> { alsoKept.union([champion]) }
@@ -75,12 +77,14 @@ enum PackLogic {
     static let maxContenders = 4
     static let pointsPerRound = 10
 
-    /// まだ見ていない写真を優先し、最大 4 枚。並びは元の順（古い順）を保つ
+    /// まだ見ていない写真を優先し、最大 4 枚。並びは元の順（古い順）を保つ。
+    /// グループは隣同士の似かたでつながるため、離れた写真ではなく続きの写真を選ぶ
     static func contenders(from ids: [String], judged: Set<String>) -> [String]? {
         let unseen = ids.filter { !judged.contains($0) }
-        guard ids.count >= 2, !unseen.isEmpty else { return nil }
-        var picked = Set(spread(unseen, limit: maxContenders))
-        for id in ids where picked.count < min(maxContenders, ids.count) { picked.insert(id) }
+        guard ids.count >= 2, let first = unseen.first, let anchor = ids.firstIndex(of: first) else { return nil }
+        var picked = Set(unseen.prefix(maxContenders))
+        for i in ids.indices.sorted(by: { (abs($0 - anchor), $0) < (abs($1 - anchor), $1) })
+        where picked.count < min(maxContenders, ids.count) { picked.insert(ids[i]) }
         return ids.filter { picked.contains($0) }
     }
 
@@ -105,6 +109,7 @@ enum PackLogic {
     static func result(round: PackRound, duel: Duel, best: BestShot?, favorites: Set<String>,
                        unseen: Set<String> = []) -> RoundResult {
         let unseen = unseen.intersection(round.contenders)
+        let best = best.flatMap { $0.isMeasured ? $0 : nil }   // 根拠のない AI の選択は見せない
         return RoundResult(round: round, winner: duel.champion,
                            kept: duel.kept.union(favorites.intersection(round.contenders)).union(unseen),
                            aiPick: best?.id, reason: best?.reason, unseen: unseen)

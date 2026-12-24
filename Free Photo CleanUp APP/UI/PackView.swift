@@ -24,6 +24,7 @@ struct PackView: View {
     @State private var showCandidates = false
     @State private var shareImage: Image?
     @State private var packToken = 0
+    @State private var restored = Set<String>()   // 整理候補から「残す」に戻した写真
 
     private struct ZoomTarget: Identifiable { let id: String }
 
@@ -70,7 +71,7 @@ struct PackView: View {
         }
         .fullScreenCover(item: $zoom) { PhotoViewer(id: $0.id) }
         .navigationDestination(isPresented: $showCandidates) {
-            if let session { PackCandidatesView(results: session.results) }
+            if let session { PackCandidatesView(results: session.results, restored: $restored) }
         }
         .task(id: packToken) { await load() }
     }
@@ -85,6 +86,7 @@ struct PackView: View {
         shareImage = nil
         loaded = []
         failed = []
+        restored = []
         let rounds = await PackBuilder.make()
         guard !Task.isCancelled else { return }
         session = PackSession(rounds: rounds)
@@ -98,8 +100,10 @@ struct PackView: View {
         #endif
     }
 
-    private func choose(_ choice: Duel.Choice) {
-        guard !isRevealing, session?.stage == .duel else { return }
+    /// a, b: ボタンを描いたときに見せていた 2 枚
+    private func choose(_ choice: Duel.Choice, _ a: String, _ b: String) {
+        guard !isRevealing, let current = session, current.stage == .duel, current.duel.isShowing(a, b),
+              loaded.union(failed).isSuperset(of: [a, b]) else { return }
         Haptics.impact()
         var choice = choice
         var keepLoser = false
@@ -114,9 +118,11 @@ struct PackView: View {
         isRevealing = true
         Task {
             let best = await BestShotPicker.pick(from: s.round.contenders)
-            let favorites = await BestShotPicker.currentFavorites(in: s.round.contenders)
+            // お気に入りとベストアルバムの写真は、負けても残す
+            let protected = await BestShotPicker.currentFavorites(in: s.round.contenders).union(store.albumIDs)
+            let unseen = failed.union(Set(s.round.contenders).subtracting(loaded))
             Haptics.success()
-            withAnimation(.snappy(duration: 0.3)) { session?.reveal(best: best, favorites: favorites, unseen: failed) }
+            withAnimation(.snappy(duration: 0.3)) { session?.reveal(best: best, favorites: protected, unseen: unseen) }
             isRevealing = false
         }
     }
@@ -165,9 +171,9 @@ struct PackView: View {
                 let layout = geo.size.width > geo.size.height
                     ? AnyLayout(HStackLayout(spacing: 10)) : AnyLayout(VStackLayout(spacing: 10))
                 layout {
-                    contender(duel.champion, label: duel.matchNumber > 1 ? L("pack_champion") : nil, ready: ready) { choose(.champion) }
+                    contender(duel.champion, label: duel.matchNumber > 1 ? L("pack_champion") : nil, ready: ready) { choose(.champion, duel.champion, duel.challenger ?? "") }
                     if let challenger = duel.challenger {
-                        contender(challenger, label: duel.matchNumber > 1 ? L("pack_challenger") : nil, ready: ready) { choose(.challenger) }
+                        contender(challenger, label: duel.matchNumber > 1 ? L("pack_challenger") : nil, ready: ready) { choose(.challenger, duel.champion, challenger) }
                     }
                 }
             }
@@ -175,7 +181,7 @@ struct PackView: View {
 
             HStack(spacing: 10) {
                 undoButton(s)
-                Button(L("pack_both")) { choose(.both) }
+                Button(L("pack_both")) { choose(.both, duel.champion, duel.challenger ?? "") }
                     .buttonStyle(GhostButtonStyle())
                     .disabled(!ready || isRevealing || duel.isFinished)
             }
@@ -361,7 +367,7 @@ struct PackView: View {
             try? await Task.sleep(nanoseconds: 900_000_000)
             guard let s = session else { return }
             switch s.stage {
-            case .duel: choose(i % 2 == 0 ? .challenger : .champion)
+            case .duel: choose(i % 2 == 0 ? .challenger : .champion, s.duel.champion, s.duel.challenger ?? "")
             case .reveal: advance()
             case .result: return
             }
@@ -403,6 +409,7 @@ extension BestShotReason {
         case .favorite: return L("review_reason_favorite")
         case .sharpest: return L("review_reason_sharpest")
         case .bestFace: return L("review_reason_face")
+        case .overall: return L("review_reason_overall")
         }
     }
 }
@@ -459,7 +466,7 @@ struct PackCandidatesView: View {
     let results: [RoundResult]
     @EnvironmentObject private var engine: ScanEngine
     @EnvironmentObject private var router: Router
-    @State private var restored = Set<String>()
+    @Binding var restored: Set<String>
     @ObservedObject private var meta = AssetMeta.shared
     @State private var isDeleting = false
     @State private var notice: String?

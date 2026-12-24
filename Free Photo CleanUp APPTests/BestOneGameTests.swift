@@ -115,4 +115,33 @@ struct BestOneGameTests {
         var g = GameData(); g.record([u], at: .now)
         #expect(g.album.isEmpty && g.judged.isEmpty)
     }
+
+    @Test func contendersAreNeighbours() {
+        let ids = (0..<100).map { "p\($0)" }
+        #expect(PackLogic.contenders(from: ids, judged: []) == ["p0", "p1", "p2", "p3"])
+        #expect(PackLogic.contenders(from: ids, judged: Set(ids).subtracting(["p50"])) == ["p48", "p49", "p50", "p51"])
+    }
+
+    @Test func secondTapFromTheSameScreenIsIgnored() {
+        var d = Duel(contenders: ["a", "b", "c"])
+        #expect(d.isShowing("a", "b"))
+        d.choose(.challenger)
+        #expect(!d.isShowing("a", "b") && d.isShowing("b", "c"))
+    }
+
+    @Test func ungroundedAIPickIsHidden() {
+        var d = Duel(contenders: ["a", "b"]); d.choose(.champion)
+        let r = PackLogic.result(round: round(["a", "b"]), duel: d,
+                                 best: BestShot(id: "b", reason: .sharpest, isMeasured: false), favorites: [])
+        #expect(r.aiPick == nil && r.reason == nil && r.candidates == ["b"])
+    }
+
+    @MainActor @Test func unloadableRoundIsPostponed() {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".json")
+        var d = Duel(contenders: ["a", "b"]); d.choose(.both)
+        let store = GameStore(url: url)
+        store.record([PackLogic.result(round: round(["a", "b"]), duel: d, best: nil, favorites: [], unseen: ["a", "b"])])
+        #expect(store.skipped == ["a", "b"] && store.data.judged.isEmpty)
+        #expect(PackLogic.similarRounds(groups: [group("g", ["a", "b"])], judged: store.skipped).isEmpty)
+    }
 }

@@ -47,6 +47,7 @@
 "review_info_short" = "%@・%d 枚";
 "review_reason_favorite" = "お気に入りに登録済み";
 "review_reason_sharpest" = "一番鮮明";
+"review_reason_overall" = "全体のバランスが良い";
 "review_reason_face" = "顔がきれいに写っている";
 "review_confirm_next" = "確定して次へ（%d 枚を削除予定）";
 "review_confirm_next_none" = "確定して次へ";

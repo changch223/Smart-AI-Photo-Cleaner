@@ -20,11 +20,11 @@ FONTS = {
 }
 LOCALE = {"en": "en-US", "ja": "ja", "zh-Hans": "zh-Hans", "zh-Hant": "zh-Hant"}
 SHOTS = [
- ("home", {"en": "See how much space\nyou can free up", "ja": "空けられる容量が\nひと目でわかる", "zh-Hans": "可释放的空间\n一目了然", "zh-Hant": "可釋放的空間\n一目了然"}),
- ("similar", {"en": "Similar photos grouped,\nbest shot suggested", "ja": "似ている写真をまとめて\nベストな1枚を提案", "zh-Hans": "相似照片自动分组\n推荐最佳一张", "zh-Hant": "相似照片自動分組\n推薦最佳一張"}),
- ("swipe", {"en": "Swipe to keep\nor delete", "ja": "スワイプで\n残す・削除を選ぶ", "zh-Hans": "左右滑动\n保留或删除", "zh-Hant": "左右滑動\n保留或刪除"}),
- ("blurry", {"en": "Find blurry photos\nautomatically", "ja": "ぼやけた写真を\n自動で見つける", "zh-Hans": "自动找出\n模糊照片", "zh-Hant": "自動找出\n模糊照片"}),
- ("videos", {"en": "Spot large videos\ntaking up space", "ja": "容量の大きい動画も\nすぐ見つかる", "zh-Hans": "快速找出\n占空间的大视频", "zh-Hant": "快速找出\n佔空間的大型影片"}),
+ ("duel", {"en": "Which one\nis your best shot?", "ja": "どっちがベスト？\n選ぶだけで楽しい", "zh-Hans": "哪一张更好？\n轻点就能选", "zh-Hant": "哪一張更好？\n輕點就能選"}),
+ ("reveal", {"en": "Compare your pick\nwith the AI", "ja": "AIの選んだ1枚と\n答え合わせ", "zh-Hans": "看看 AI\n选的是哪一张", "zh-Hant": "看看 AI\n選的是哪一張"}),
+ ("result", {"en": "Discover your\nphoto taste", "ja": "あなたの写真の\n好みがわかる", "zh-Hans": "发现你的\n照片喜好", "zh-Hant": "發現你的\n照片喜好"}),
+ ("album", {"en": "Your winners become\na Best Album", "ja": "選んだ1枚が\nベストアルバムに", "zh-Hans": "选出的照片\n汇成最佳相册", "zh-Hant": "選出的照片\n集成最佳相簿"}),
+ ("home", {"en": "Play today’s pack,\nfree up space", "ja": "遊びながら\n写真も片づく", "zh-Hans": "边选边整理\n释放空间", "zh-Hant": "邊選邊整理\n釋放空間"}),
  ("completion", {"en": "Changed your mind?\nRecover within 30 days", "ja": "削除しても30日間は\n元に戻せて安心", "zh-Hans": "删除后 30 天内\n可随时恢复", "zh-Hant": "刪除後 30 天內\n可隨時復原"}),
 ]
 def background():
