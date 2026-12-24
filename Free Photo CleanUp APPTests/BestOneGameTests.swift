@@ -119,7 +119,8 @@ struct BestOneGameTests {
     @Test func contendersAreNeighbours() {
         let ids = (0..<100).map { "p\($0)" }
         #expect(PackLogic.contenders(from: ids, judged: []) == ["p0", "p1", "p2", "p3"])
-        #expect(PackLogic.contenders(from: ids, judged: Set(ids).subtracting(["p50"])) == ["p48", "p49", "p50", "p51"])
+        #expect(PackLogic.contenders(from: ids, judged: Set(ids).subtracting(["p2", "p50"])) == ["p2", "p3", "p4", "p5"])
+        #expect(PackLogic.contenders(from: ids, judged: Set(ids).subtracting(["p99"])) == ["p96", "p97", "p98", "p99"])
     }
 
     @Test func secondTapFromTheSameScreenIsIgnored() {

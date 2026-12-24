@@ -77,15 +77,12 @@ enum PackLogic {
     static let maxContenders = 4
     static let pointsPerRound = 10
 
-    /// まだ見ていない写真を優先し、最大 4 枚。並びは元の順（古い順）を保つ。
-    /// グループは隣同士の似かたでつながるため、離れた写真ではなく続きの写真を選ぶ
+    /// 最初の未見の写真から、続きの最大 4 枚（末尾なら手前にずらす）。
+    /// グループは隣同士の似かたでつながるため、離れた写真は組ませない
     static func contenders(from ids: [String], judged: Set<String>) -> [String]? {
-        let unseen = ids.filter { !judged.contains($0) }
-        guard ids.count >= 2, let first = unseen.first, let anchor = ids.firstIndex(of: first) else { return nil }
-        var picked = Set(unseen.prefix(maxContenders))
-        for i in ids.indices.sorted(by: { (abs($0 - anchor), $0) < (abs($1 - anchor), $1) })
-        where picked.count < min(maxContenders, ids.count) { picked.insert(ids[i]) }
-        return ids.filter { picked.contains($0) }
+        guard ids.count >= 2, let anchor = ids.firstIndex(where: { !judged.contains($0) }) else { return nil }
+        let start = max(0, min(anchor, ids.count - maxContenders))
+        return Array(ids[start..<min(start + maxContenders, ids.count)])
     }
 
     static func similarRounds(groups: [SimilarGroup], judged: Set<String>, limit: Int = roundsPerPack) -> [PackRound] {

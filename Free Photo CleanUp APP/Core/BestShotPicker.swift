@@ -56,17 +56,18 @@ enum BestShotPicker {
             }
             var best = await compute(ids: ids, sharp: sharp)
             let complete = ids.allSatisfy { sharp[$0] != nil }
-            if best?.reason != .favorite { best?.isMeasured = complete }
+            if !complete, best?.reason != .favorite { best?.isMeasured = false }
             return (best, complete)
         }.value
-        if let result, complete { cache.set(key, result) }
+        if let result, result.isMeasured, complete { cache.set(key, result) }
         return result
     }
 
     static func suggestedKeep(for ids: [String]) async -> (best: BestShot?, keep: Set<String>) {
         let best = await pick(from: ids)
-        let favorites = favoriteIDs(in: ids)
-        var keep = favorites
+        // お気に入りと、自分で選んだベストアルバムの写真は最初から「残す」にする
+        let album = await MainActor.run { GameStore.shared.albumIDs }
+        var keep = favoriteIDs(in: ids).union(album.intersection(ids))
         if let best { keep.insert(best.id) }
         return (best, keep)
     }
@@ -122,13 +123,14 @@ enum BestShotPicker {
             if Task.isCancelled { break }
             faces[m.id] = await faceQuality(id: m.id)
         }
+        let facesMeasured = faces.count == members.count   // 画像を読めなかった写真があれば、比較の根拠にしない
         let anyFace = faces.values.contains { $0 > 0 }
         let topFace = faces.values.max() ?? 0
 
         if !anyFace {
             let winner = members.min { better($0, $1, normSharp($0.id), normSharp($1.id)) }!
             Log.review("bestshot members=\(members.count) chosen=\(Log.short(winner.id)) reason=sharpest noFace scores=[\(scoreList(members, sharp))]")
-            return BestShot(id: winner.id, reason: .sharpest)
+            return BestShot(id: winner.id, reason: .sharpest, isMeasured: facesMeasured)
         }
         func score(_ m: Member) -> Float { 0.5 * normSharp(m.id) + 0.5 * (faces[m.id] ?? 0) }
         let winner = members.min { better($0, $1, score($0), score($1)) }!
@@ -136,7 +138,7 @@ enum BestShotPicker {
             : (sharp[winner.id] ?? 0) >= hi ? .sharpest : .overall
         let detail = members.map { "\(Log.short($0.id)):sharp=\(fmt(sharp[$0.id] ?? 0)),face=\(fmt(faces[$0.id] ?? 0)),score=\(fmt(score($0)))" }.joined(separator: " ")
         Log.review("bestshot members=\(members.count) chosen=\(Log.short(winner.id)) reason=\(reason.rawValue) scores=[\(detail)]")
-        return BestShot(id: winner.id, reason: reason)
+        return BestShot(id: winner.id, reason: reason, isMeasured: facesMeasured)
     }
 
     private static func fmt(_ v: Float) -> String { String(format: "%.2f", v) }
@@ -145,11 +147,11 @@ enum BestShotPicker {
         members.map { "\(Log.short($0.id)):\(fmt(sharp[$0.id] ?? 0))" }.joined(separator: " ")
     }
 
-    /// 該照片中最高的人臉品質；無人臉 / 失敗 = 0
-    private static func faceQuality(id: String) async -> Float {
+    /// 該照片中最高的人臉品質；無人臉 = 0，圖片讀取失敗 = nil
+    private static func faceQuality(id: String) async -> Float? {
         guard let img = await PhotoImageLoader.shared.image(for: id, targetSize: CGSize(width: 512, height: 512),
                                                             contentMode: .aspectFit, allowNetwork: false),
-              let cg = img.cgImage else { return 0 }
+              let cg = img.cgImage else { return nil }
         return await withCheckedContinuation { (cont: CheckedContinuation<Float, Never>) in
             DispatchQueue.global(qos: .userInitiated).async {
                 let request = VNDetectFaceCaptureQualityRequest()

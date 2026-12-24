@@ -306,7 +306,8 @@ private struct GroupReviewPage: View {
     private var infoLine: some View {
         let date = AssetMeta.dateString(focusedID)
         let text: String
-        if let reason = session.best[group.id]?.reason {
+        if let best = session.best[group.id], best.isMeasured {
+            let reason = best.reason
             text = L("review_info", date, group.assetIDs.count, reasonText(reason))
         } else {
             text = L("review_info_short", date, group.assetIDs.count)
