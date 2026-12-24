@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>写真整理ゲームの完成形</title>
+<meta name="claude:search" content="写真整理アプリ4.0に入らなかった12項目を、完成した画面の見本で示すページ。ウィジェット、通知、月の決勝戦、年間カレンダー、友だちへの質問、好みの学習、着せ替えを触って試せる。4.1、4.2、5.0の順番と進む条件、期限のある手続きも載る。ティールとオレンジの配色。別名: ロードマップ、残タスク一覧、完成イメージ。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800&family=Noto+Sans+JP:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1413);--ink:light-dark(#10211e,#e6f1ee);--sub:light-dark(#4b605b,#a3b8b3);--field:light-dark(#087f70,#07483f);--soft:light-dark(#d9f0eb,#123a35);--brand:light-dark(#087f70,#45cdb9);--line:light-dark(#b5cfc9,#2f4a45);--hot:#ff9a2e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:60px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans JP","Hiragino Sans",sans-serif;overflow-x:clip;line-break:strict}
+h1,h2,h3,button,.r{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif}
+h1,h2,h3{word-break:auto-phrase;font-weight:800;margin:0}
+h1{font-size:clamp(32px,4.8vw,52px);line-height:1.2}
+h2{font-size:clamp(26px,3.4vw,38px);line-height:1.3}
+h3{font-size:21px;line-height:1.4}
+p{margin:0;max-width:42em}
+.band{padding:clamp(40px,6vw,76px) max(5vw,16px)}.in{max-width:1160px;margin:auto}
+.field{background:var(--field);color:#fff}.soft{background:var(--soft)}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,350px);gap:clamp(28px,6vw,90px);align-items:center}
+.hero p{font-size:17px;margin-top:18px}
+.hero ul{list-style:none;padding:0;margin:26px 0 0}
+.hero li{display:grid;grid-template-columns:76px 1fr;gap:14px;padding:12px 0;border-top:1px solid #ffffff55}
+.hero li b{font-size:22px;line-height:1.3}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;overflow-x:auto;padding:0 max(5vw,8px)}
+nav a{flex:none;padding:12px;color:inherit;text-decoration:none;font-weight:700;font-size:14px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.phone{background:#0b1211;border-radius:46px;padding:10px;max-width:340px;width:100%;margin:auto}
+.home{border-radius:37px;height:590px;padding:22px 18px;background:linear-gradient(#ffd3a1,#f58b6c);color:#10211e;display:flex;flex-direction:column;gap:16px;overflow:hidden}
+.clock{font-size:15px;font-weight:700;padding-left:8px}
+.w{background:#fff;border-radius:22px;padding:13px;color:#10211e}
+.w .r{font-size:18px;line-height:1.35}
+.w small{font-size:13px;color:#4b605b;display:block}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.ph{overflow:hidden;border-radius:14px;aspect-ratio:1}.ph svg{display:block;width:100%;height:100%}
+.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:auto}
+.apps i{aspect-ratio:1;border-radius:24%;background:#ffffff80}
+.note{font-size:13px!important;text-align:center;margin:12px auto 0!important}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px clamp(20px,3vw,40px);margin-top:30px}
+.grid.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.scr{background:#f2f6f5;color:#10211e;border:8px solid #0b1211;border-radius:34px;height:430px;padding:16px 14px;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.55;max-width:360px;width:100%;margin:0 0 18px}
+.scr .r{font-size:19px;line-height:1.35}
+.scr small{font-size:13px;color:#4b605b}
+.card{background:#fff;border-radius:16px;padding:12px}
+.push{margin-top:auto}
+button{font-weight:700;font-size:15px;min-height:44px;border:0;border-radius:13px;cursor:pointer;color:inherit;background:#fff;padding:0 8px}
+.go{background:#087f70;color:#fff;width:100%}
+.photo{padding:0;overflow:hidden;border:4px solid #fff;position:relative;border-radius:16px}
+.photo svg{display:block;width:100%;height:100%}
+.photo[aria-pressed=true]{border-color:#ff9a2e}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.days button{padding:0}
+.days [aria-pressed=true]{background:#087f70;color:#fff}
+.sw{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:6px 12px}
+.sw i{flex:none;width:50px;height:30px;border-radius:15px;background:#b4c4c0;padding:3px}.sw i::after{content:"";display:block;width:24px;height:24px;border-radius:50%;background:#fff}
+.sw[aria-checked=true] i{background:#087f70}.sw[aria-checked=true] i::after{margin-left:20px}
+.cal{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.cal div{font-size:13px;text-align:center;line-height:1.5}.cal .ph{border-radius:10px;aspect-ratio:1.18}.cal .no{border:2px dashed #a9c0ba;border-radius:10px;aspect-ratio:1.18}
+.bal{height:16px;border-radius:8px;background:#ff9a2e;overflow:hidden}.bal i{display:block;height:100%;background:#087f70}
+.lr{display:flex;justify-content:space-between;font-weight:700}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.themes [aria-pressed=true]{outline:3px solid #10211e}
+.cover{flex:1;min-height:0;border-radius:18px;padding:16px;display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px}.cover .ph{aspect-ratio:auto;height:100%}
+dl{margin:8px 0 0}dt{font-weight:700;font-size:14px;color:var(--brand);margin-top:8px}dd{margin:0}
+.gate{margin-top:36px;background:var(--hot);color:#241300;border-radius:18px;padding:18px 20px}.gate p{max-width:none}
+.gate b{display:block}
+.rows{list-style:none;margin:26px 0 0;padding:0}
+.rows li{display:grid;grid-template-columns:230px 1fr;gap:4px 28px;padding:16px 0;border-top:1px solid var(--line)}
+.field .rows li{border-color:#ffffff55}
+.rows b{font-size:18px;line-height:1.5}
+.sub{color:var(--sub);font-size:14px;margin-top:20px}.field .sub{color:#d5efe9}
+.lead{margin-top:12px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:621px) and (max-width:900px){.grid:not(.g2) article:nth-child(3){grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr;column-gap:clamp(20px,3vw,40px)}.grid:not(.g2) article:nth-child(3) .scr{grid-row:1/3}}
+@media(max-width:800px){.hero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.grid,.grid.g2{grid-template-columns:minmax(0,1fr)}.rows li{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header class="band field"><div class="in hero"><div>
+<h1>未対応は12項目。全部入った完成形はこうなります</h1>
+<p>4.0の実際のコードと最初の提案書を突き合わせ、まだ入っていないものだけを集めました。最初に作るのは、ホーム画面のウィジェットです。</p>
+<ul>
+<li><b class="r">4.1</b><span>また開く理由を作る。ウィジェット、曜日を選べる通知、利用状況の計測、端末にある写真の優先</span></li>
+<li><b class="r">4.2</b><span>月末を楽しみにする。月の決勝戦、年間カレンダー、友だちに聞く「どっち？」</span></li>
+<li><b class="r">5.0</b><span>自分だけのAIにする。好みの学習、着せ替え</span></li>
+<li><b class="r">並行</b><span>知ってもらう。アプリ名、縦型動画、Apple Ads</span></li>
+</ul></div>
+<div><div class="phone"><div class="home">
+<div class="clock">9:41</div>
+<div class="w"><div class="r">どっちを残す？</div><small>今日のパック・3組</small><div class="duo" style="margin-top:9px"><div class="ph" data-p="cat0"></div><div class="ph" data-p="cat1"></div></div></div>
+<div class="duo" style="gap:14px"><div class="w"><div class="ph" data-p="sea1"></div><small style="margin-top:6px">今月の1枚</small></div><div class="w" style="background:#087f70;color:#fff"><div class="r" style="font-size:42px;line-height:1.1">8日</div><small style="color:#fff">今月遊んだ日</small></div></div>
+<div class="apps"><i></i><i></i><i></i><i></i></div>
+</div></div><p class="note">完成イメージです。写真と数字は見本です。</p></div>
+</div></header>
+<nav aria-label="目次"><a href="#v41">4.1</a><a href="#v42">4.2</a><a href="#v50">5.0</a><a href="#spread">知ってもらう</a><a href="#todo">手続きと確認</a></nav>
+<main>
+<section class="band" id="v41"><div class="in"><h2>4.1：アプリを開かなくても、思い出せる</h2>
+<p class="lead">今、呼び戻す手段は毎月1日の通知だけです。</p>
+<div class="grid">
+<article><div class="scr" style="background:#24504a;color:#fff"><div style="text-align:center;margin-top:14px"><div>12月25日 金曜日</div><div class="r" style="font-size:64px;line-height:1.1">9:41</div></div><div class="card" style="background:#ffffff2b"><b>今日のパック</b><br>3組があなたを待っています</div><div class="duo"><div class="card" style="background:#ffffff2b;text-align:center"><span class="r" style="font-size:26px">8日</span><br>今月</div><div class="card" style="background:#ffffff2b;text-align:center"><span class="r" style="font-size:26px">24枚</span><br>アルバム</div></div></div>
+<h3>ウィジェット</h3><dl><dt>完成形</dt><dd>ホーム画面とロック画面に置け、タップするとすぐ対決が始まる。最初はイラストで、写真の表示は本人が選んだときだけ。</dd><dt>作るもの</dt><dd>ウィジェット用の追加プログラムと、アプリ本体から縮小画像を渡す共有領域。</dd></dl></article>
+<article><div class="scr" id="rem"></div><h3>曜日を選べる通知</h3><dl><dt>完成形</dt><dd>曜日と時刻を自分で決める。初期設定はオフで、断っても全機能が使える。</dd><dt>作るもの</dt><dd>設定画面の項目と、曜日ごとの予約。今の毎月1日の通知から置き換える。</dd></dl></article>
+<article><div class="scr" id="mea"></div><h3>利用状況の計測</h3><dl><dt>完成形</dt><dd>どの画面でやめたかが分かる。写真と個人を特定する情報は送らない。</dd><dt>作るもの</dt><dd>今は端末内のログに書くだけなので、送り先を決めてつなぐ。App Storeのプライバシー情報も更新する。</dd></dl></article>
+</div>
+<ul class="rows"><li><b class="r">端末にある写真を優先</b><span>今のパックは、写真の本体がiCloudだけにあるかを見ずに組みます。通信が遅いと対決で待たされるため、すぐ表示できる写真から先に出すようにします。画面は変わりません。</span></li></ul>
+<div class="gate"><b>4.2へ進む条件</b><p>1パック目の完走が60%以上、7日後の継続率が基準値の1.5倍。届かなければ機能を足さず、対戦画面とパックの中身を直します。基準値には、App Store Connectの継続率を4.1の公開前に記録しておきます。</p></div>
+</div></section>
+<section class="band soft" id="v42"><div class="in"><h2>4.2：選んだ写真が、1年分の作品になる</h2>
+<p class="lead">今のアルバムは、選んだ写真を月ごとに並べるところまでです。</p>
+<div class="grid">
+<article><div class="scr" id="fin"></div><h3>月の決勝戦</h3><dl><dt>完成形</dt><dd>その月に選んだ写真で勝ち抜き戦をして、「今月の1枚」を決める。負けた写真は整理候補にしない。</dd><dt>作るもの</dt><dd>今の対戦画面を使い回し、月の優勝写真を保存する。</dd></dl></article>
+<article><div class="scr"><div class="r">2027年のカレンダー</div><div class="cal" id="cal"></div><small class="push">8月まで完成。遊ばなかった月は、あとからでも決められます。</small></div><h3>年間カレンダー</h3><dl><dt>完成形</dt><dd>月の優勝写真が12枚そろうと1年分が完成し、1枚の画像として保存できる。</dd><dt>作るもの</dt><dd>カレンダー画面と画像の書き出し。先に決勝戦が必要。</dd></dl></article>
+<article><div class="scr" id="ask"></div><h3>友だちに聞く「どっち？」</h3><dl><dt>完成形</dt><dd>迷った2枚を1つの画像にして、メッセージなどで送る。送る前に必ず中身を確認できる。</dd><dt>作るもの</dt><dd>画像の作成と対戦画面のボタン。サーバーは不要。今の共有は、写真の入らない結果カードだけ。</dd></dl></article>
+</div>
+<div class="gate"><b>5.0へ進む条件</b><p>月末に決勝戦を遊ぶ人が増え、翌月も戻ってくること。目標の数字は、4.1の計測結果を見て決めます。</p></div>
+</div></section>
+<section class="band" id="v50"><div class="in"><h2>5.0：遊ぶほど、AIがあなたに似てくる</h2>
+<p class="lead">今のAIは、誰に対しても鮮明さと表情を半分ずつで判定します。</p>
+<div class="grid g2">
+<article><div class="scr" id="ai"></div><h3>好みの学習</h3><dl><dt>完成形</dt><dd>選んだ結果に合わせて割合が少しずつ動き、「表情を大事にする人」のような好みが見えてくる。学習は端末の中だけで行い、いつでも最初に戻せる。</dd><dt>続ける条件</dt><dd>AIとの一致率が、使うほど上がること。上がらなければ学習をやめ、今の判定に戻す。</dd></dl></article>
+<article><div class="scr" id="thm"></div><h3>着せ替え</h3><dl><dt>完成形</dt><dd>アルバムの表紙と結果カードの柄を買い切りで選べる。整理の機能は有料にせず、中身の見えない「ガチャ」も入れない。</dd><dt>作るもの</dt><dd>柄のデザインと、新しい課金商品の登録。値段はまだ決めていない。</dd></dl></article>
+</div></div></section>
+<section class="band field" id="spread"><div class="in"><h2>知ってもらう3つは、開発と並行できる</h2>
+<ul class="rows">
+<li><b class="r">アプリ名</b><span>日本語の案は「ベストワン：写真整理ゲーム」。検索で見つかるよう「写真整理」は残します。簡体字版は「最佳一张：照片清理」とし、ゲームを意味する語は入れません。どれも、同名アプリと商標の確認が先です。</span></li>
+<li><b class="r">縦型動画</b><span>「10枚の似た写真、残すのはどれ？」を見せる短い動画。実際のアプリ画面で撮り、写る人の許可を取った写真だけを使います。</span></li>
+<li><b class="r">Apple Ads</b><span>1か国ずつ少額で試します。1人を集める費用が、1人あたりの収益を下回る間だけ続けます。4.1で続けて使われると確かめてから始めます。</span></li>
+</ul></div></section>
+<section class="band" id="todo"><div class="in"><h2>機能とは別に、期限のある手続きが3つ</h2>
+<ul class="rows">
+<li><b class="r">2027年1月15日</b><span>年齢制限の追加質問に答える（App Store Connect）</span></li>
+<li><b class="r">2027年1月31日</b><span>中国本土での配信を続けるため、セキュリティ評価とAI生成コンテンツの申告をする</span></li>
+<li><b class="r">2027年4月以降</b><span>更新版の提出にXcode 27（iOS 27 SDK）が必要になる</span></li>
+</ul>
+<h3 style="margin-top:40px">公開した4.0で、まだ試していない操作</h3>
+<ul class="rows" style="margin-top:14px">
+<li><b class="r">課金の購入</b><span>300円の表示までは確認済み。購入して広告が消えるところと、購入の復元は未確認です。</span></li>
+<li><b class="r">iCloudだけにある写真</b><span>対決での表示と、その後の削除を実機で試していません。</span></li>
+<li><b class="r">起動直後の「あそぶ」</b><span>最後に直した部分です。シミュレーターでは通りましたが、実機では未確認です。</span></li>
+</ul>
+<p class="sub">4.0に入っているため、12項目から外したもの：勝ち抜き戦、AIとの答え合わせ、「どっちも残す」「どっちもいらない」、今日のパック、過去の同じ時期の写真、月別のベストアルバム、好みタイプの共有カード、最初の見本対決。</p>
+</div></section></main>
+<script>{
+let uid=0;
+const wrap=(inner,o)=>{const f='f'+uid++;return `<svg viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${o.d}"><defs><filter id="${f}"><feGaussianBlur stdDeviation="${o.blur||0}"/></filter></defs><g ${o.blur?`filter="url(#${f})"`:''}><g transform="rotate(${o.rot||0} 150 150) translate(150 150) scale(${o.z||1}) translate(${-150+(o.x||0)} -150)">${inner}</g></g></svg>`};
+const eye=(x,y,open,c='#2a1c18')=>open?`<circle cx="${x}" cy="${y}" r="7" fill="${c}"/><circle cx="${x+2}" cy="${y-2}" r="2.4" fill="#fff"/>`:`<path d="M${x-9} ${y}q9 8 18 0" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`;
+const cat=o=>wrap(`<rect x="-100" y="-100" width="500" height="500" fill="#ffd9a0"/><rect x="-100" y="205" width="500" height="200" fill="#3e9c8f"/><path d="M-100 205h500v14h-500z" fill="#5cb8aa"/><circle cx="242" cy="70" r="34" fill="#fff1cf"/><path d="M80 262q-8-92 70-96 78 4 70 96z" fill="#e8822e"/><path d="M150 166q78 4 70 96h-34q8-60-36-96z" fill="#c9661b"/><path d="M92 118l4-62 42 30zM208 118l-4-62-42 30z" fill="#e8822e"/><path d="M103 96l2-24 18 14zM197 96l-2-24-18 14z" fill="#ffc2a8"/><ellipse cx="150" cy="130" rx="65" ry="54" fill="#f2923d"/><path d="M150 76v24M132 79l4 18M168 79l-4 18" stroke="#c9661b" stroke-width="7" stroke-linecap="round"/><ellipse cx="150" cy="152" rx="27" ry="19" fill="#fff0dc"/>${eye(124,127,o.open)}${eye(176,127,o.open)}<path d="M144 143h12l-6 7z" fill="#b34a3c"/><path d="M150 150q-7 10-14 3M150 150q7 10 14 3" fill="none" stroke="#2a1c18" stroke-width="3" stroke-linecap="round"/><ellipse cx="124" cy="258" rx="19" ry="11" fill="#fff0dc"/><ellipse cx="176" cy="258" rx="19" ry="11" fill="#fff0dc"/>`,o);
+const sea=o=>wrap(`<rect x="-150" y="-150" width="600" height="330" fill="#ff9d5c"/><rect x="-150" y="-150" width="600" height="200" fill="#f47a62"/><rect x="-150" y="110" width="600" height="60" fill="#ffc271"/><circle cx="${o.sun}" cy="150" r="44" fill="#fff0b8"/><rect x="-150" y="168" width="600" height="300" fill="#1b6f86"/><path d="M${o.sun-40} 178h80M${o.sun-28} 194h56M${o.sun-46} 212h92M${o.sun-20} 230h40" stroke="#ffd58a" stroke-width="6" stroke-linecap="round"/><g transform="translate(${o.boat} 0)"><path d="M0 92v92" stroke="#3a2530" stroke-width="5"/><path d="M5 94q50 38 46 78H5z" fill="#fff"/><path d="M-5 106q-32 30-30 66h30z" fill="#ffe0c4"/><path d="M-46 180h104q-8 26-24 26h-56q-16 0-24-26z" fill="#3a2530"/></g><path d="M-150 262q50-16 100 0t100 0 100 0 100 0 100 0v200h-500z" fill="#125467"/>`,o);
+const face=(x,skin,hair,shirt,open)=>`<path d="M${x-52} 262q0-66 52-66t52 66z" fill="${shirt}"/><circle cx="${x}" cy="140" r="46" fill="${skin}"/><path d="M${x-48} 142q-4-56 48-56t48 56q-18-34-48-34t-48 34z" fill="${hair}"/>${eye(x-16,142,open)}${eye(x+16,142,open)}<path d="M${x-15} 158q15 20 30 0z" fill="#a5333a"/>`;
+const cake=o=>wrap(`<rect x="-100" y="-100" width="500" height="500" fill="#5a5fae"/><path d="M-60 30q105 60 210 0t210 0" fill="none" stroke="#fff" stroke-width="3"/>${[-10,45,100,155,210,265].map((x,i)=>`<path d="M${x} ${48+(i%2)*4}h30l-15 30z" fill="${['#ffcf4a','#ff7d7d','#7fe0cf'][i%3]}"/>`).join('')}${face(92,'#f7c9a0','#4a2c22','#ffcf4a',o.a)}${face(208,'#c98a5e','#23181a','#ff7d7d',o.b)}<rect x="-100" y="258" width="500" height="150" fill="#f3e6da"/><rect x="100" y="214" width="100" height="50" rx="8" fill="#fff4e4"/><path d="M100 222q0-8 8-8h84q8 0 8 8v10q-12 12-25 0-12 12-25 0-12 12-25 0-12 12-25 0z" fill="#f08aa0"/>${[125,150,175].map(x=>`<path d="M${x} 214v-20" stroke="#3e9c8f" stroke-width="5"/><ellipse cx="${x}" cy="187" rx="4.5" ry="8" fill="#ffd45a"/>`).join('')}`,o);
+
+const P={cat0:()=>cat({d:'目を閉じた猫',open:0}),cat1:()=>cat({d:'目を開けた猫',open:1}),sea1:()=>sea({d:'夕日の横のヨット',sun:210,boat:115}),sea2:()=>sea({d:'夕日と重なるヨット',sun:150,boat:150,z:1.3}),cake:()=>cake({d:'誕生日の2人',a:1,b:1}),blur:()=>cake({d:'笑顔だが少しぶれた写真',a:1,b:1,blur:3,z:1.15}),shut:()=>cake({d:'鮮明だが目を閉じた写真',a:0,b:0})};
+document.querySelectorAll('[data-p]').forEach(e=>e.innerHTML=P[e.dataset.p]());
+const $=i=>document.getElementById(i);
+$('cal').innerHTML=['cat1','sea1','cake','sea2','cat0','sea1','cake','cat1'].map((k,i)=>`<div><div class="ph">${P[k]()}</div>${i+1}月</div>`).join('')+[9,10,11,12].map(m=>`<div><div class="no"></div>${m}月</div>`).join('');
+let s={days:[0,6],on:false,fin:{c:'cat1',n:0},ask:false,face:50,last:'',th:0};
+const D=['日','月','火','水','木','金','土'],F=['sea1','cake'];
+const T=[['海','#0d6f8a','#fff','sea1'],['夕焼け','#f58b6c','#2a120a','sea2'],['お祝い','#5a5fae','#fff','cake']];
+const ph=(k,a,x='')=>`<button class="photo" data-a="${a}" ${x}>${P[k]()}</button>`;
+const draw=()=>{
+$('rem').innerHTML=`<div class="r">いつ知らせる？</div><small>曜日をタップして選べます</small><div class="days">${D.map((d,i)=>`<button data-a="d${i}" aria-pressed="${s.days.includes(i)}">${d}</button>`).join('')}</div><div class="card lr"><span>時刻</span><span>20:00</span></div><div class="card push"><b>${s.days.length?D.filter((_,i)=>s.days.includes(i)).join('・')+'曜日の20:00':'通知はオフです'}</b><br>${s.days.length?'「今日のパックができました。1分で遊べます」':'知らせがなくても、全部の機能が使えます。'}</div>`;
+$('mea').innerHTML=`<div class="r">アプリの改善に協力</div><button class="sw" role="switch" aria-checked="${s.on}" data-a="on"><span>利用状況を送る</span><i></i></button><div class="card"><b>送るもの</b><br>パックを始めた・終えた回数、やめた画面、AIとの一致数</div><div class="card"><b>送らないもの</b><br>写真、撮影場所、名前、連絡先</div><small class="push">${s.on?'ありがとうございます。いつでもオフに戻せます。':'オフのままでも、使える機能は同じです。'}</small>`;
+const f=s.fin;
+$('fin').innerHTML=f.n<2?`<div class="r">8月の1枚を決めよう</div><small>${f.n?'決勝':'準決勝'}・好きな方をタップ</small><div style="flex:1;min-height:0;display:grid;grid-template-rows:repeat(2,minmax(0,1fr));gap:9px">${ph(f.c,'fa')}${ph(F[f.n],'fb')}</div>`:`<div class="r">8月の1枚が決まりました</div><div class="ph" style="flex:1;min-height:0;aspect-ratio:auto;border:5px solid #ff9a2e">${P[f.c]()}</div><small>ほかの写真も、アルバムに残っています。</small><button class="go" data-a="fr">もう一度試す</button>`;
+$('ask').innerHTML=`<div class="r">どっちがいい？</div><small>友だちに送る画像の確認</small><div class="card" style="background:#087f70;color:#fff"><div class="duo"><div><div class="ph">${P.sea1()}</div><b>A</b></div><div><div class="ph">${P.sea2()}</div><b>B</b></div></div>AかBで教えてね</div><small>${s.ask?'ここでiPhoneの共有画面が開きます。':'この2枚が相手に見えます。撮影場所の情報は入りません。'}</small><button class="go push" data-a="ask">送る相手を選ぶ</button>`;
+$('ai').innerHTML=`<div class="r">あなたならどっち？</div><div class="duo">${['shut','blur'].map((k,i)=>`<div>${ph(k,i?'ab':'aa','style="aspect-ratio:1;width:100%"')}<small>${i?'笑顔、少しぶれ':'くっきり、目は閉じ'}</small></div>`).join('')}</div><div class="card push"><div class="lr"><span>鮮明さ ${100-s.face}%</span><span>表情 ${s.face}%</span></div><div class="bal"><i style="width:${100-s.face}%"></i></div><p style="margin-top:8px">${s.face>55?'表情を大事にする人':s.face<45?'くっきりを大事にする人':'まだ好みを探しています'}</p></div><button data-a="ar">最初に戻す</button>`;
+const t=T[s.th];
+$('thm').innerHTML=`<div class="r">アルバムの表紙</div><div class="cover" style="background:${t[1]};color:${t[2]}"><div class="r">2027年 ベストアルバム</div><div class="ph">${P[t[3]]()}</div></div><div class="themes">${T.map((x,i)=>`<button data-a="t${i}" aria-pressed="${i===s.th}" style="background:${x[1]};color:${x[2]}">${x[0]}</button>`).join('')}</div>`;
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,box=b.closest('.scr').id;
+if(a==='on')s.on=!s.on;else if(a[0]==='d'){const i=+a[1];s.days=s.days.includes(i)?s.days.filter(x=>x!==i):[...s.days,i]}
+else if(a==='fr')s.fin={c:'cat1',n:0};else if(a==='fa'||a==='fb'){if(a==='fb')s.fin.c=F[s.fin.n];s.fin.n++}
+else if(a==='ask')s.ask=true;else if(a==='aa')s.face=Math.max(20,s.face-5);else if(a==='ab')s.face=Math.min(80,s.face+5);else if(a==='ar')s.face=50;else if(a[0]==='t')s.th=+a[1];
+draw();($(box).querySelector(`[data-a="${a}"]`)||$(box).querySelector('[data-a]'))?.focus({preventScroll:true})});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({s}));
+const start=d=>{if(d?.s)s=d.s;draw()};
+hot?.ready?hot.ready(start):start(hot?.data);
+}</script></body></html>
