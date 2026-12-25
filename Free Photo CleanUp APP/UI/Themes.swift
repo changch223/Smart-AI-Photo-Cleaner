@@ -109,7 +109,12 @@ struct ThemedCard: ViewModifier {
 struct ThemesView: View {
     @EnvironmentObject private var purchase: PurchaseManager
     @AppStorage(CardTheme.storageKey) private var stored = ""
+    #if DEBUG
+    /// 撮影用: `-themePreview sea` で、選んだ状態から始める
+    @State private var preview = CardTheme(rawValue: UserDefaults.standard.string(forKey: "themePreview") ?? "")
+    #else
     @State private var preview: CardTheme?
+    #endif
 
     private var inUse: CardTheme { CardTheme.current(stored: stored, owned: purchase.ownsThemes) }
 
