@@ -69,9 +69,10 @@ final class PhotoImageLoader {
     func image(for id: String,
                targetSize: CGSize,
                contentMode: PHImageContentMode = .aspectFill,
-               allowNetwork: Bool = true) async -> UIImage? {
+               allowNetwork: Bool = true,
+               useCache: Bool = true) async -> UIImage? {
         let key = "\(id)|\(Int(targetSize.width))x\(Int(targetSize.height))|\(contentMode.rawValue)\(allowNetwork ? "" : "|local")" as NSString
-        if let hit = cache.object(forKey: key) { return hit }
+        if useCache, let hit = cache.object(forKey: key) { return hit }
         guard let asset = asset(for: id) else { return nil }
 
         let opts = PHImageRequestOptions()
@@ -95,6 +96,14 @@ final class PhotoImageLoader {
                 }
                 state.setRequestID(reqID, manager: manager)
                 if Task.isCancelled, state.claim() { cont.resume(returning: nil) }
+                // 端末内だけの読み込みは、返事がないまま待ち続けない
+                if !allowNetwork {
+                    DispatchQueue.global().asyncAfter(deadline: .now() + 10) {
+                        guard state.claim() else { return }
+                        state.cancel()
+                        cont.resume(returning: nil)
+                    }
+                }
             }
         } onCancel: {
             state.cancel()

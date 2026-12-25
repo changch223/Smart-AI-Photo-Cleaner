@@ -54,16 +54,18 @@ enum WidgetSync {
                                   albumCount: data.album.filter { !store.missing.contains($0.id) }.count)
         var jpeg: Data?
         if showsPhoto, let photo = photo(in: data, missing: store.missing, now: Date()) {
-            if photo.id == last?.photoID {
+            let edited = PhotoImageLoader.shared.asset(for: photo.id)?.modificationDate
+            if photo.id == last?.photoID, edited == last?.photoEdited {
                 jpeg = try? Data(contentsOf: files.photoURL)
             }
             if jpeg == nil {
-                jpeg = await PhotoImageLoader.shared.image(for: photo.id, targetSize: CGSize(width: 600, height: 600))?
+                jpeg = await PhotoImageLoader.shared.image(for: photo.id, targetSize: CGSize(width: 600, height: 600), useCache: false)?
                     .jpegData(compressionQuality: 0.8)
             }
             if jpeg != nil {
                 next.photoID = photo.id
                 next.photoMonth = photo.month
+                next.photoEdited = edited
             }
         }
         // 読み込みの間にオフにされたら、写真を書かずにやり直す

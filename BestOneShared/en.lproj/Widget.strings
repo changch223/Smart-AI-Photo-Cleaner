@@ -4,7 +4,7 @@
 "widget_again" = "Play another?";
 "widget_ready" = "3 quick rounds";
 "widget_played" = "Played today";
-"widget_days" = "Days played this month: %d";
+"widget_days" = "Days this month: %d";
 "widget_album" = "Best Album";
 "widget_album_description" = "Your photo of the month. Turn on photos in the app’s Settings.";
 "widget_album_count" = "Photos: %d";

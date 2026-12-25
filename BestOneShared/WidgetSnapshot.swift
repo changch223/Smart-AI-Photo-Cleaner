@@ -39,6 +39,8 @@ struct WidgetSnapshot: Codable, Equatable {
     var photoMonth: String?
     /// 写真の識別子。写真が変わったかどうかの判定に使う
     var photoID: String?
+    /// 写真の編集日時。切り抜きなどのあとで、編集前の写真を残さない
+    var photoEdited: Date?
 
     func daysPlayed(inMonthOf date: Date) -> Int {
         let month = DayKey.month(date)

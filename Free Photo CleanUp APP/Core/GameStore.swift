@@ -86,18 +86,23 @@ final class GameStore: ObservableObject {
     @Published private(set) var missing = Set<String>()
     var albumIDs: Set<String> { Set(data.album.map(\.id)) }
     private let url: URL
+    /// 保存ファイルを読み取れなかった起動では、空のデータで上書きしない
+    private let canSave: Bool
 
     init(url: URL? = nil) {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         self.url = url ?? base.appendingPathComponent("best-one-game.json")
-        data = Self.load(self.url)
+        let loaded = Self.load(self.url)
+        data = loaded ?? GameData()
+        canSave = loaded != nil
     }
 
-    private static func load(_ url: URL) -> GameData {
+    /// ファイルがあるのに読み取れなければ nil（中身が壊れているのとは別。次の起動で読める可能性がある）
+    private static func load(_ url: URL) -> GameData? {
         guard FileManager.default.fileExists(atPath: url.path) else { return GameData() }
         guard let raw = try? Data(contentsOf: url) else {
-            keepCopy(of: url)
-            return GameData()
+            Log.ui("game file exists but can't be read; saving is off until next launch")
+            return nil
         }
         do {
             return try JSONDecoder().decode(GameData.self, from: raw)
@@ -174,6 +179,7 @@ final class GameStore: ObservableObject {
     #endif
 
     private func save() {
+        guard canSave else { return }
         do {
             try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
             try JSONEncoder().encode(data).write(to: url, options: .atomic)

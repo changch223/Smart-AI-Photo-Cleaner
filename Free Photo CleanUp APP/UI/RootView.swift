@@ -151,7 +151,10 @@ struct RootView: View {
 private struct WidgetGallery: View {
     var body: some View {
         let files = WidgetFiles.shared
-        let s = files?.load() ?? WidgetSnapshot()
+        let n = UserDefaults.standard.integer(forKey: "widgetDays")
+        let month = DayKey.month(Date())
+        let s = n > 0 ? WidgetSnapshot(playedDays: Set((1...n).map { String(format: "%@-%02d", month, $0) }), albumCount: 24)
+            : files?.load() ?? WidgetSnapshot()
         let photo = s.photoID == nil ? nil : files.flatMap { UIImage(contentsOfFile: $0.photoURL.path) }
         ScrollView {
             VStack(spacing: 14) {

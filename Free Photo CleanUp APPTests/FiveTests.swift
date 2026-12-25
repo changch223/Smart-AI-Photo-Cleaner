@@ -37,6 +37,17 @@ struct FiveTests {
         #expect(try String(contentsOf: copy, encoding: .utf8) == "broken")
     }
 
+    @MainActor @Test func unreadableFileIsNotOverwritten() throws {
+        let url = tempURL()
+        try Data(#"{"points":30}"#.utf8).write(to: url)
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: url.path)
+        let store = GameStore(url: url)
+        store.resetTaste()
+        #expect(store.data.points == 0)
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+        #expect(GameStore(url: url).data.points == 30)
+    }
+
     // MARK: 決勝戦
 
     @Test(arguments: 1...8) func tournamentPlaysEveryMatch(_ n: Int) {

@@ -97,6 +97,9 @@ final class FiveFlowUITests: XCTestCase {
         app = launch(["-uiRoute", "widgets", "-WidgetSync.showsPhoto", "YES"], language: "ja")
         Thread.sleep(forTimeInterval: 3)
         shot("widgets")
+        app = launch(["-uiRoute", "widgets", "-widgetDays", "12"])
+        Thread.sleep(forTimeInterval: 3)
+        shot("widgets_en")
     }
 
     @MainActor func testReminderSettings() throws {
