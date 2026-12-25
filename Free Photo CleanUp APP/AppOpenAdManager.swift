@@ -93,6 +93,8 @@ extension AppOpenAdManager {
 extension AppOpenAdManager {
     private static let lastShownKey = "AppOpenAdManager.lastShownAt"
     private static var backgroundedAt: Date?
+    /// ウィジェットや通知から開いたときは、目的の画面の前に広告を挟まない
+    static var skipNext = false
     private static let minBackgroundDuration: TimeInterval = 30
     private static let minIntervalBetweenAds: TimeInterval = 4 * 60 * 60
     private static let maxAdAge: TimeInterval = 4 * 60 * 60
@@ -108,6 +110,8 @@ extension AppOpenAdManager {
         let backgroundedAt = Self.backgroundedAt
         Self.backgroundedAt = nil
 
+        let openedByLink = Self.skipNext
+        Self.skipNext = false
         guard !PurchaseManager.shared.isAdFree else {
             Log.ads("app-open skipped: ad-free")
             return
@@ -117,6 +121,10 @@ extension AppOpenAdManager {
 
         guard CleanupStats.launchCount >= 2 else {
             Log.ads("app-open skipped: launchCount < 2 (\(CleanupStats.launchCount))")
+            return
+        }
+        guard !openedByLink else {
+            Log.ads("app-open skipped: opened from widget or notification")
             return
         }
         guard !isAdBeingShown else {

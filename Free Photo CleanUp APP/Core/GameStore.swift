@@ -19,12 +19,25 @@ struct GameData: Codable, Equatable {
     var memoryUsed: Set<String> = []
     var playedDays: Set<String> = []     // yyyy-MM-dd（端末の暦日）
     var points = 0
+    var winners: [String: String] = [:]  // yyyy-MM → 今月の 1 枚
+    var taste = TasteModel()
+
+    init() {}
+
+    /// 項目が増えても、前のバージョンで保存したファイルを必ず読めるようにする（読めないとアルバムが消える）
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        album = try c.decodeIfPresent([AlbumEntry].self, forKey: .album) ?? []
+        judged = try c.decodeIfPresent(Set<String>.self, forKey: .judged) ?? []
+        memoryUsed = try c.decodeIfPresent(Set<String>.self, forKey: .memoryUsed) ?? []
+        playedDays = try c.decodeIfPresent(Set<String>.self, forKey: .playedDays) ?? []
+        points = try c.decodeIfPresent(Int.self, forKey: .points) ?? 0
+        winners = try c.decodeIfPresent([String: String].self, forKey: .winners) ?? [:]
+        taste = try c.decodeIfPresent(TasteModel.self, forKey: .taste) ?? TasteModel()
+    }
 
     static func dayKey(_ date: Date, calendar: Calendar = .current) -> String {
-        var gregorian = Calendar(identifier: .gregorian)
-        gregorian.timeZone = calendar.timeZone
-        let c = gregorian.dateComponents([.year, .month, .day], from: date)
-        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+        DayKey.day(date, calendar: calendar)
     }
 
     func daysPlayed(inMonthOf date: Date) -> Int {
@@ -37,6 +50,9 @@ struct GameData: Codable, Equatable {
         for r in results {
             if r.round.kind == .similar {
                 judged.formUnion(Set(r.round.contenders).subtracting(r.unseen))
+                if r.picks.count == 1, r.unseen.isEmpty, r.measures.count == r.round.contenders.count {
+                    taste.learn(r.measures, pick: r.picks[0])
+                }
             } else {
                 memoryUsed.formUnion(r.round.contenders)
             }
@@ -47,6 +63,16 @@ struct GameData: Codable, Equatable {
         points += results.count * PackLogic.pointsPerRound
         playedDays.insert(GameData.dayKey(date))
     }
+
+    mutating func setWinner(_ id: String, month: String) {
+        guard albumIDs(inMonth: month).contains(id) else { return }
+        winners[month] = id
+    }
+
+    mutating func removeFromAlbum(_ id: String) {
+        album.removeAll { $0.id == id }
+        winners = winners.filter { $0.value != id }
+    }
 }
 
 @MainActor
@@ -56,13 +82,55 @@ final class GameStore: ObservableObject {
     @Published private(set) var data: GameData
     /// 読み込めなかった写真。同じ組が続けて出ないよう、この起動中だけ後回しにする
     private(set) var skipped = Set<String>()
+    /// アルバムにあるのに、いまは見つからない写真（削除された、または許可の範囲外）。記録は消さない
+    @Published private(set) var missing = Set<String>()
     var albumIDs: Set<String> { Set(data.album.map(\.id)) }
     private let url: URL
 
     init(url: URL? = nil) {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         self.url = url ?? base.appendingPathComponent("best-one-game.json")
-        data = (try? Data(contentsOf: self.url)).flatMap { try? JSONDecoder().decode(GameData.self, from: $0) } ?? GameData()
+        data = Self.load(self.url)
+    }
+
+    private static func load(_ url: URL) -> GameData {
+        guard let raw = try? Data(contentsOf: url) else { return GameData() }
+        do {
+            return try JSONDecoder().decode(GameData.self, from: raw)
+        } catch {
+            // 読めないファイルを上書きして失わないよう、別名で残す
+            let backup = url.deletingPathExtension().appendingPathExtension("unreadable.json")
+            if !FileManager.default.fileExists(atPath: backup.path) {
+                try? FileManager.default.copyItem(at: url, to: backup)
+            }
+            Log.ui("game load failed, kept a copy: \(error.localizedDescription)")
+            return GameData()
+        }
+    }
+
+    func winner(ofMonth key: String) -> String? {
+        data.winners[key].flatMap { missing.contains($0) ? nil : $0 }
+    }
+
+    func liveIDs(inMonth key: String) -> [String] {
+        data.albumIDs(inMonth: key).filter { !missing.contains($0) }
+    }
+
+    func refreshMissing() async {
+        let all = data.album.map(\.id)
+        let live = await DeletionService.existingIDs(among: all)
+        let gone = Set(all).subtracting(live)
+        if gone != missing { missing = gone }
+    }
+
+    func setWinner(_ id: String, month: String) {
+        data.setWinner(id, month: month)
+        save()
+    }
+
+    func resetTaste() {
+        data.taste = TasteModel()
+        save()
     }
 
     func record(_ results: [RoundResult], at date: Date = Date()) {
@@ -72,9 +140,28 @@ final class GameStore: ObservableObject {
     }
 
     func removeFromAlbum(_ id: String) {
-        data.album.removeAll { $0.id == id }
+        data.removeFromAlbum(id)
         save()
     }
+
+    #if DEBUG
+    /// 確認・撮影用: `-seedAlbum YES` で、今月 10 枚・先月 3 枚のアルバムを入れる
+    func seedIfRequested() async {
+        guard UserDefaults.standard.bool(forKey: "seedAlbum") else { return }
+        let o = PHFetchOptions()
+        o.fetchLimit = 13
+        var ids: [String] = []
+        PHAsset.fetchAssets(with: .image, options: o).enumerateObjects { a, _, _ in ids.append(a.localIdentifier) }
+        let now = Date()
+        let start = Calendar.current.dateInterval(of: .month, for: now)!.start
+        var seeded = GameData()
+        seeded.album = ids.enumerated().map { i, id in
+            AlbumEntry(id: id, chosenAt: i < 10 ? now.addingTimeInterval(Double(-i)) : start.addingTimeInterval(Double(-3600 * i)))
+        }
+        data = seeded
+        save()
+    }
+    #endif
 
     private func save() {
         do {
@@ -83,6 +170,7 @@ final class GameStore: ObservableObject {
         } catch {
             Log.ui("game save failed: \(error.localizedDescription)")
         }
+        if self === GameStore.shared { WidgetSync.refresh() }
     }
 }
 
@@ -102,22 +190,40 @@ enum PackBuilder {
             let groups = gone.isEmpty ? ScanEngine.shared.similarGroups : ScanEngine.shared.similarGroups.map { g in
                 SimilarGroup(id: g.id, assetIDs: g.assetIDs.filter { !gone.contains($0) }, totalBytes: 0, deletableBytes: 0)
             }
-            similar = PackLogic.similarRounds(groups: groups, judged: store.judged.union(GameStore.shared.skipped))
+            similar = PackLogic.similarRounds(groups: groups, judged: store.judged.union(GameStore.shared.skipped),
+                                              limit: PackLogic.roundsPerPack * 4)
             let ids = Set(similar.flatMap(\.contenders))
             let missing = ids.subtracting(await DeletionService.existingIDs(among: Array(ids)))
             if missing.isEmpty { break }
             gone.formUnion(missing)
             similar = similar.filter { missing.isDisjoint(with: $0.contenders) }
         }
+        similar = await preferLocal(similar, limit: PackLogic.roundsPerPack)
         let missing = PackLogic.roundsPerPack - similar.count
         guard missing > 0 else { return similar }
         let used = store.memoryUsed.union(similar.flatMap(\.contenders))
         let extra = await Task.detached(priority: .userInitiated) {
-            memoryRounds(limit: missing, used: used, now: Date())
+            await preferLocal(memoryRounds(limit: missing + 4, used: used, now: Date()), limit: missing)
         }.value
         // 作っている間に似た写真が見つかったら、空のパックにせず作り直す
         if extra.isEmpty, hadNoGroups, !ScanEngine.shared.similarGroups.isEmpty { return await make() }
         return similar + extra
+    }
+
+    /// すぐ表示できる（本体が端末にある）組を先に選ぶ。足りなければ iCloud だけにある組も使う
+    nonisolated static func preferLocal(_ rounds: [PackRound], limit: Int, timeout: TimeInterval = 3,
+                                        isLocal: @escaping (String) async -> Bool = PhotoImageLoader.shared.isLocal) async -> [PackRound] {
+        guard rounds.count > limit else { return rounds }
+        let deadline = Date().addingTimeInterval(timeout)
+        var local: [PackRound] = [], later: [PackRound] = []
+        for r in rounds {
+            guard local.count < limit else { break }
+            guard Date() < deadline else { later.append(r); continue }
+            var ready = true
+            for id in r.contenders where ready { ready = await isLocal(id) }
+            if ready { local.append(r) } else { later.append(r) }
+        }
+        return Array((local + later).prefix(limit))
     }
 
     nonisolated private static func memoryRounds(limit: Int, used: Set<String>, now: Date) -> [PackRound] {

@@ -21,12 +21,22 @@ struct PackView: View {
     @ObservedObject private var meta = AssetMeta.shared   // 日付が取得できたら再描画
     @State private var zoom: ZoomTarget?
     @State private var showDiscard = false
+    @State private var asking: AskTarget?
+    @AppStorage(CardTheme.storageKey) private var storedTheme = ""   // 柄を変えたら描き直す
     @State private var showCandidates = false
     @State private var shareImage: Image?
     @State private var packToken = 0
     @State private var restored = Set<String>()   // 整理候補から「残す」に戻した写真
 
     private struct ZoomTarget: Identifiable { let id: String }
+    private struct AskTarget: Identifiable { let ids: [String]; var id: String { ids.joined() } }
+
+    /// いま見せている 2 枚。両方が表示できているときだけ、友だちに聞ける
+    private var askable: AskTarget? {
+        guard let s = session, s.stage == .duel, !isRevealing, let a = s.duel.champion, let b = s.duel.challenger,
+              loaded.isSuperset(of: [a, b]) else { return nil }
+        return AskTarget(ids: [a, b])
+    }
 
     private var hasProgress: Bool {
         guard let session else { return false }
@@ -53,10 +63,17 @@ struct PackView: View {
         .navigationBarBackButtonHidden(true)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                Button(L("close")) { if hasProgress { showDiscard = true } else { router.popToRoot() } }
+                Button(L("close")) { close() }
                     .frame(minHeight: 44)
             }
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                if let session, session.stage == .duel, !isLoading {
+                    Button { asking = askable } label: {
+                        Image(systemName: "person.2.wave.2").frame(minWidth: 44, minHeight: 44)
+                    }
+                    .disabled(askable == nil)
+                    .accessibilityLabel(L("ask_title"))
+                }
                 if let session, session.stage != .result {
                     Text(L("review_position", session.index + 1, session.rounds.count))
                         .font(.subheadline)
@@ -66,10 +83,16 @@ struct PackView: View {
             }
         }
         .confirmationDialog(L("pack_leave_title"), isPresented: $showDiscard, titleVisibility: .visible) {
-            Button(L("pack_leave"), role: .destructive) { router.popToRoot() }
+            Button(L("pack_leave"), role: .destructive) {
+                if let session {
+                    Analytics.log("pack_left", ["stage": session.stage == .reveal ? "reveal" : "duel", "round": session.index + 1])
+                }
+                router.popToRoot()
+            }
             Button(L("review_continue"), role: .cancel) {}
         }
         .fullScreenCover(item: $zoom) { PhotoViewer(id: $0.id) }
+        .sheet(item: $asking) { AskFriendView(ids: $0.ids) }
         .navigationDestination(isPresented: $showCandidates) {
             if let session { PackCandidatesView(results: session.results, restored: $restored) }
         }
@@ -78,6 +101,12 @@ struct PackView: View {
         .onChange(of: engine.similarGroups.isEmpty) { _, isEmpty in
             if !isEmpty, !isLoading, session == nil { packToken += 1 }
         }
+    }
+
+    private func close() {
+        if hasProgress { showDiscard = true; return }
+        if let session, session.stage != .result { Analytics.log("pack_left", ["stage": "start", "round": 1]) }
+        router.popToRoot()
     }
 
     // MARK: 読み込みと進行
@@ -132,7 +161,7 @@ struct PackView: View {
         withAnimation(.snappy(duration: 0.25)) { session?.advance() }
         guard let s = session, s.stage == .result else { return }
         store.record(s.results)
-        shareImage = ShareCard.render(type: PackLogic.tasteType(s.results), results: s.results)
+        shareImage = ShareCard.render(type: PackLogic.tasteType(s.results), results: s.results, theme: .current)
         Analytics.log("pack_finished", ["rounds": s.results.count, "matches": s.results.filter(\.matchesAI).count])
     }
 
@@ -227,17 +256,7 @@ struct PackView: View {
         .disabled(!ready || isRevealing || failed.contains(id))
         .accessibilityLabel(L("pack_choose_a11y", AssetMeta.dateString(id)))
         .overlay(alignment: .topTrailing) {
-            Button { zoom = ZoomTarget(id: id) } label: {
-                Image(systemName: "arrow.up.left.and.arrow.down.right")
-                    .font(.footnote.weight(.bold))
-                    .foregroundStyle(Color.white)
-                    .frame(width: 32, height: 32)
-                    .background(Color.black.opacity(0.5), in: Circle())
-                    .frame(width: 48, height: 48)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(L("grid_a11y_preview"))
+            ZoomButton { zoom = ZoomTarget(id: id) }
         }
         .id(id)
         .transition(.scale(scale: 0.92).combined(with: .opacity))
@@ -351,10 +370,7 @@ struct PackView: View {
                     ResultNumbers(results: s.results)
                 }
                 .fixedSize(horizontal: false, vertical: true)
-                .foregroundStyle(Color.onBrand)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(18)
-                .background(Color.brand, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .modifier(ThemedCard(theme: .current(stored: storedTheme, owned: PurchaseManager.shared.ownsThemes)))
 
                 if let shareImage {
                     ShareLink(item: shareImage, preview: SharePreview(L("share_title", type.title), image: shareImage)) {
@@ -369,6 +385,11 @@ struct PackView: View {
                 if !albumPicks.isEmpty {
                     ResultCard(icon: "book.closed", tint: .brand, title: L("album_title"),
                                subtitle: L("result_album_added")) { router.push(.album) }
+                }
+
+                if !store.data.taste.log.isEmpty {
+                    ResultCard(icon: "heart.text.square", tint: .brand, title: L("learn_title"),
+                               subtitle: store.data.taste.title) { router.push(.taste) }
                 }
 
                 if candidates > 0 {
@@ -466,7 +487,7 @@ struct PressScaleStyle: ButtonStyle {
 }
 
 /// 全体が見えるように収め、余白は同じ写真をぼかして埋める。表示できるまでは選べない
-private struct DuelPhoto: View {
+struct DuelPhoto: View {
     let id: String
     let onSettled: (Bool) -> Void
     @Environment(\.displayScale) private var displayScale
@@ -625,6 +646,7 @@ struct PhotoViewer: View {
 struct ShareCard: View {
     let type: TasteType
     let results: [RoundResult]
+    var theme = CardTheme.standard
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -638,10 +660,9 @@ struct ShareCard: View {
             ResultNumbers(results: results)
             Text(verbatim: Self.appName).font(.system(size: 14, weight: .semibold)).opacity(0.85)
         }
-        .foregroundStyle(Color.white)
-        .padding(24)
-        .frame(width: 360, alignment: .leading)
-        .background(Color(red: 8 / 255, green: 127 / 255, blue: 112 / 255))
+        .padding(6)
+        .modifier(ThemedCard(theme: theme, radius: 0))
+        .frame(width: 360)
         .environment(\.dynamicTypeSize, .large)
     }
 
@@ -651,8 +672,8 @@ struct ShareCard: View {
     }
 
     @MainActor
-    static func render(type: TasteType, results: [RoundResult]) -> Image? {
-        let r = ImageRenderer(content: ShareCard(type: type, results: results))
+    static func render(type: TasteType, results: [RoundResult], theme: CardTheme) -> Image? {
+        let r = ImageRenderer(content: ShareCard(type: type, results: results, theme: theme))
         r.scale = 3
         return r.uiImage.map { Image(uiImage: $0) }
     }

@@ -15,14 +15,21 @@ struct BestShot: Equatable {
     let reason: BestShotReason
     /// 全員の鮮明さを測れたか。false なら比較の根拠がない
     var isMeasured = true
+    var measures: [ShotMeasure] = []
 }
 
 enum BestShotPicker {
+    struct Analysis: Equatable {
+        let measures: [ShotMeasure]
+        let favorite: String?
+        let isMeasured: Bool
+    }
+
     private final class Cache: @unchecked Sendable {
         private let lock = NSLock()
-        private var store: [String: BestShot] = [:]
-        func get(_ k: String) -> BestShot? { lock.lock(); defer { lock.unlock() }; return store[k] }
-        func set(_ k: String, _ v: BestShot) { lock.lock(); store[k] = v; lock.unlock() }
+        private var store: [String: Analysis] = [:]
+        func get(_ k: String) -> Analysis? { lock.lock(); defer { lock.unlock() }; return store[k] }
+        func set(_ k: String, _ v: Analysis) { lock.lock(); store[k] = v; lock.unlock() }
     }
     private static let cache = Cache()
 
@@ -36,7 +43,8 @@ enum BestShotPicker {
     static func pick(from ids: [String]) async -> BestShot? {
         guard !ids.isEmpty else { return nil }
         let key = ids.sorted().joined(separator: "|")
-        if let hit = cache.get(key) { return hit }
+        let weight = await MainActor.run { GameStore.shared.data.taste.effectiveWeight }
+        if let hit = cache.get(key) { return decide(hit, faceWeight: weight) }
 
         // 銳利度來自主執行緒上的 ScanEngine
         let sharp: [String: Float] = await MainActor.run {
@@ -46,7 +54,7 @@ enum BestShotPicker {
         }
         let unmeasured = ids.filter { sharp[$0] == nil }
 
-        let (result, complete): (BestShot?, Bool) = await Task.detached(priority: .userInitiated) {
+        let result: Analysis? = await Task.detached(priority: .userInitiated) {
             // 未スキャンの写真は、ここで鮮明さを測る
             var sharp = sharp
             for id in unmeasured {
@@ -54,13 +62,12 @@ enum BestShotPicker {
                                                                 allowNetwork: false)?.cgImage,
                    let m = BlurDetector.measure(cg) { sharp[id] = m.variance }
             }
-            var best = await compute(ids: ids, sharp: sharp)
+            guard let a = await analyze(ids: ids, sharp: sharp) else { return nil }
             let complete = ids.allSatisfy { sharp[$0] != nil }
-            if !complete, best?.reason != .favorite { best?.isMeasured = false }
-            return (best, complete)
+            return a.favorite != nil || complete ? a : Analysis(measures: a.measures, favorite: nil, isMeasured: false)
         }.value
-        if let result, result.isMeasured, complete { cache.set(key, result) }
-        return result
+        if let result, result.isMeasured, unmeasured.isEmpty || result.favorite == nil { cache.set(key, result) }
+        return result.flatMap { decide($0, faceWeight: weight) }
     }
 
     static func suggestedKeep(for ids: [String]) async -> (best: BestShot?, keep: Set<String>) {
@@ -88,7 +95,7 @@ enum BestShotPicker {
         return s
     }
 
-    private static func compute(ids: [String], sharp: [String: Float]) async -> BestShot? {
+    private static func analyze(ids: [String], sharp: [String: Float]) async -> Analysis? {
         var members: [Member] = []
         PHAsset.fetchAssets(withLocalIdentifiers: ids, options: nil).enumerateObjects { a, _, _ in
             members.append(Member(id: a.localIdentifier, isFavorite: a.isFavorite,
@@ -97,55 +104,42 @@ enum BestShotPicker {
         }
         guard !members.isEmpty else { return nil }
 
-        // 同分時：像素面積大者優先，再來較新者
-        func better(_ a: Member, _ b: Member, _ sa: Float, _ sb: Float) -> Bool {
-            if sa != sb { return sa > sb }
-            if a.area != b.area { return a.area > b.area }
-            if a.created != b.created { return a.created > b.created }
-            return a.id < b.id
-        }
-
         let favorites = members.filter { $0.isFavorite }
         if !favorites.isEmpty {
-            let winner = favorites.min { better($0, $1, sharp[$0.id] ?? 0, sharp[$1.id] ?? 0) }!
-            Log.review("bestshot members=\(members.count) chosen=\(Log.short(winner.id)) reason=favorite favorites=\(favorites.count) sharp=\(fmt(sharp[winner.id] ?? 0))")
-            return BestShot(id: winner.id, reason: .favorite)
+            let winner = ShotMeasure.best(favorites.map {
+                ShotMeasure(id: $0.id, sharp: Double(sharp[$0.id] ?? 0), face: 0, area: $0.area, created: $0.created)
+            }, faceWeight: 0)
+            return Analysis(measures: [], favorite: winner?.id, isMeasured: true)
         }
 
-        let sharpValues = members.map { sharp[$0.id] ?? 0 }
-        let lo = sharpValues.min() ?? 0, hi = sharpValues.max() ?? 0
-        func normSharp(_ id: String) -> Float {
-            hi > lo ? ((sharp[id] ?? 0) - lo) / (hi - lo) : 0
-        }
-
+        let values = members.map { sharp[$0.id] ?? 0 }
+        let lo = values.min() ?? 0, hi = values.max() ?? 0
         var faces: [String: Float] = [:]
         for m in members {
             if Task.isCancelled { break }
             faces[m.id] = await faceQuality(id: m.id)
         }
-        let facesMeasured = faces.count == members.count   // 画像を読めなかった写真があれば、比較の根拠にしない
-        let anyFace = faces.values.contains { $0 > 0 }
-        let topFace = faces.values.max() ?? 0
-
-        if !anyFace {
-            let winner = members.min { better($0, $1, normSharp($0.id), normSharp($1.id)) }!
-            Log.review("bestshot members=\(members.count) chosen=\(Log.short(winner.id)) reason=sharpest noFace scores=[\(scoreList(members, sharp))]")
-            return BestShot(id: winner.id, reason: .sharpest, isMeasured: facesMeasured)
-        }
-        func score(_ m: Member) -> Float { 0.5 * normSharp(m.id) + 0.5 * (faces[m.id] ?? 0) }
-        let winner = members.min { better($0, $1, score($0), score($1)) }!
-        let reason: BestShotReason = (faces[winner.id] ?? 0) >= topFace ? .bestFace
-            : (sharp[winner.id] ?? 0) >= hi ? .sharpest : .overall
-        let detail = members.map { "\(Log.short($0.id)):sharp=\(fmt(sharp[$0.id] ?? 0)),face=\(fmt(faces[$0.id] ?? 0)),score=\(fmt(score($0)))" }.joined(separator: " ")
-        Log.review("bestshot members=\(members.count) chosen=\(Log.short(winner.id)) reason=\(reason.rawValue) scores=[\(detail)]")
-        return BestShot(id: winner.id, reason: reason, isMeasured: facesMeasured)
+        return Analysis(measures: members.map { m in
+            ShotMeasure(id: m.id, sharp: hi > lo ? Double(((sharp[m.id] ?? 0) - lo) / (hi - lo)) : 0,
+                        face: Double(faces[m.id] ?? 0), area: m.area, created: m.created)
+        }, favorite: nil, isMeasured: faces.count == members.count)   // 画像を読めなかった写真があれば、比較の根拠にしない
     }
 
-    private static func fmt(_ v: Float) -> String { String(format: "%.2f", v) }
-
-    private static func scoreList(_ members: [Member], _ sharp: [String: Float]) -> String {
-        members.map { "\(Log.short($0.id)):\(fmt(sharp[$0.id] ?? 0))" }.joined(separator: " ")
+    /// 測った値に、いまの好みの割合を当てはめて 1 枚を選ぶ
+    static func decide(_ a: Analysis, faceWeight: Double) -> BestShot? {
+        if let id = a.favorite { return BestShot(id: id, reason: .favorite) }
+        guard let winner = ShotMeasure.best(a.measures, faceWeight: faceWeight) else { return nil }
+        let topFace = a.measures.map(\.face).max() ?? 0
+        let topSharp = a.measures.map(\.sharp).max() ?? 0
+        let reason: BestShotReason = topFace <= 0 ? .sharpest
+            : winner.face >= topFace ? .bestFace
+            : winner.sharp >= topSharp ? .sharpest : .overall
+        let detail = a.measures.map { "\(Log.short($0.id)):sharp=\(fmt($0.sharp)),face=\(fmt($0.face))" }.joined(separator: " ")
+        Log.review("bestshot members=\(a.measures.count) faceWeight=\(fmt(faceWeight)) chosen=\(Log.short(winner.id)) reason=\(reason.rawValue) [\(detail)]")
+        return BestShot(id: winner.id, reason: reason, isMeasured: a.isMeasured, measures: a.isMeasured ? a.measures : [])
     }
+
+    private static func fmt(_ v: Double) -> String { String(format: "%.2f", v) }
 
     /// 該照片中最高的人臉品質；無人臉 = 0，圖片讀取失敗 = nil
     private static func faceQuality(id: String) async -> Float? {

@@ -9,6 +9,8 @@
 /* Begin PBXBuildFile section */
 		2A26C98C77FF21952B9B84F9 /* Pods_Free_Photo_CleanUp_APP.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 17B501C20CE35A58EAD7D935 /* Pods_Free_Photo_CleanUp_APP.framework */; };
 		57CE132F2E497DBE00E0A068 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 57CE132E2E497DBE00E0A068 /* GoogleMobileAds */; };
+		80395C1B021130B2144C7A7C /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 874E72D4C2B0A4D30C4370F2 /* Foundation.framework */; };
+		FE3A9AF22C0E884EDC577ADB /* BestOneWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = EC4198EE57483C9166B7EB17 /* BestOneWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -26,7 +28,28 @@
 			remoteGlobalIDString = 57CE0D3F2E384B9600E0A068;
 			remoteInfo = "Free Photo CleanUp APP";
 		};
+		D055D856DFA4B8E537AD326F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 57CE0D382E384B9600E0A068 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 993D0E100B6BCCDBAE773CAF;
+			remoteInfo = BestOneWidgetExtension;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		10512A0681A97B87373E7431 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				FE3A9AF22C0E884EDC577ADB /* BestOneWidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		01CCFE66972A88F94AC4A0BE /* Pods-Free Photo CleanUp APP.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Free Photo CleanUp APP.release.xcconfig"; path = "Target Support Files/Pods-Free Photo CleanUp APP/Pods-Free Photo CleanUp APP.release.xcconfig"; sourceTree = "<group>"; };
@@ -35,6 +58,8 @@
 		57CE0D402E384B9600E0A068 /* Free Photo CleanUp APP.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Free Photo CleanUp APP.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		57CE0D502E384B9700E0A068 /* Free Photo CleanUp APPTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Free Photo CleanUp APPTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		57CE0D5A2E384B9700E0A068 /* Free Photo CleanUp APPUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Free Photo CleanUp APPUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		874E72D4C2B0A4D30C4370F2 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		EC4198EE57483C9166B7EB17 /* BestOneWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BestOneWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -78,17 +103,43 @@
 		};
 		57CE0D532E384B9700E0A068 /* Free Photo CleanUp APPTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
 			path = "Free Photo CleanUp APPTests";
 			sourceTree = "<group>";
 		};
 		57CE0D5D2E384B9700E0A068 /* Free Photo CleanUp APPUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
 			path = "Free Photo CleanUp APPUITests";
+			sourceTree = "<group>";
+		};
+		B925A869C3788682AD555869 /* BestOneShared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			path = BestOneShared;
+			sourceTree = "<group>";
+		};
+		FEB140382A5B68453462F3CC /* BestOneWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			path = BestOneWidget;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		0B539A9BCDC22A801F89E8B9 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				80395C1B021130B2144C7A7C /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		57CE0D3D2E384B9600E0A068 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -119,6 +170,8 @@
 			isa = PBXGroup;
 			children = (
 				57CE0D422E384B9600E0A068 /* Free Photo CleanUp APP */,
+				FEB140382A5B68453462F3CC /* BestOneWidget */,
+				B925A869C3788682AD555869 /* BestOneShared */,
 				57CE0D532E384B9700E0A068 /* Free Photo CleanUp APPTests */,
 				57CE0D5D2E384B9700E0A068 /* Free Photo CleanUp APPUITests */,
 				57CE0D412E384B9600E0A068 /* Products */,
@@ -133,6 +186,7 @@
 				57CE0D402E384B9600E0A068 /* Free Photo CleanUp APP.app */,
 				57CE0D502E384B9700E0A068 /* Free Photo CleanUp APPTests.xctest */,
 				57CE0D5A2E384B9700E0A068 /* Free Photo CleanUp APPUITests.xctest */,
+				EC4198EE57483C9166B7EB17 /* BestOneWidgetExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -150,8 +204,17 @@
 			isa = PBXGroup;
 			children = (
 				17B501C20CE35A58EAD7D935 /* Pods_Free_Photo_CleanUp_APP.framework */,
+				7A65220705133E10E9C866B8 /* iOS */,
 			);
 			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		7A65220705133E10E9C866B8 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				874E72D4C2B0A4D30C4370F2 /* Foundation.framework */,
+			);
+			name = iOS;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -165,14 +228,17 @@
 				57CE0D3C2E384B9600E0A068 /* Sources */,
 				57CE0D3D2E384B9600E0A068 /* Frameworks */,
 				57CE0D3E2E384B9600E0A068 /* Resources */,
+				10512A0681A97B87373E7431 /* Embed Foundation Extensions */,
 				1FE8FFB53407D18FA4FF4CA7 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				17BF9E3D0A5EB95B29F1E848 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				57CE0D422E384B9600E0A068 /* Free Photo CleanUp APP */,
+				B925A869C3788682AD555869 /* BestOneShared */,
 			);
 			name = "Free Photo CleanUp APP";
 			productName = "Free Photo CleanUp APP";
@@ -221,6 +287,27 @@
 			productReference = 57CE0D5A2E384B9700E0A068 /* Free Photo CleanUp APPUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		993D0E100B6BCCDBAE773CAF /* BestOneWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FC946DC58DC32CE948D3210B /* Build configuration list for PBXNativeTarget "BestOneWidgetExtension" */;
+			buildPhases = (
+				464BDF799378901B7E56F065 /* Sources */,
+				0B539A9BCDC22A801F89E8B9 /* Frameworks */,
+				A9D8A36D6DCEAC68136CBCB0 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				B925A869C3788682AD555869 /* BestOneShared */,
+				FEB140382A5B68453462F3CC /* BestOneWidget */,
+			);
+			name = BestOneWidgetExtension;
+			productName = BestOneWidgetExtension;
+			productReference = EC4198EE57483C9166B7EB17 /* BestOneWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -268,6 +355,7 @@
 				57CE0D3F2E384B9600E0A068 /* Free Photo CleanUp APP */,
 				57CE0D4F2E384B9700E0A068 /* Free Photo CleanUp APPTests */,
 				57CE0D592E384B9700E0A068 /* Free Photo CleanUp APPUITests */,
+				993D0E100B6BCCDBAE773CAF /* BestOneWidgetExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -288,6 +376,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		57CE0D582E384B9700E0A068 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A9D8A36D6DCEAC68136CBCB0 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -343,6 +438,13 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		464BDF799378901B7E56F065 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		57CE0D3C2E384B9600E0A068 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -367,6 +469,12 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		17BF9E3D0A5EB95B29F1E848 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = BestOneWidgetExtension;
+			target = 993D0E100B6BCCDBAE773CAF /* BestOneWidgetExtension */;
+			targetProxy = D055D856DFA4B8E537AD326F /* PBXContainerItemProxy */;
+		};
 		57CE0D522E384B9700E0A068 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 57CE0D3F2E384B9600E0A068 /* Free Photo CleanUp APP */;
@@ -380,6 +488,35 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		0FBF4BA343B49ECCA87C7721 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = App.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 6;
+				DEVELOPMENT_TEAM = MY8WU4892D;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "BestOneWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Smart AI Photo Cleaner";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 5.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "CHIA.Free-Photo-CleanUp-APP.BestOneWidget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
 		57CE0D622E384B9700E0A068 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -508,15 +645,16 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = "";
+				CODE_SIGN_ENTITLEMENTS = App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = MY8WU4892D;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Free-Photo-CleanUp-APP-Info.plist";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Saves the images you choose, such as your year calendar, to your photo library.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "This app needs access to your photo library to analyze and clean up duplicate photos";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
@@ -532,7 +670,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "\"$(inherited) @executable_path/Frameworks\"";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "\"$(inherited) @executable_path/Frameworks\"";
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 4.0;
+				MARKETING_VERSION = 5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "CHIA.Free-Photo-CleanUp-APP";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -552,15 +690,16 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = "";
+				CODE_SIGN_ENTITLEMENTS = App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = MY8WU4892D;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Free-Photo-CleanUp-APP-Info.plist";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Saves the images you choose, such as your year calendar, to your photo library.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "This app needs access to your photo library to analyze and clean up duplicate photos";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
@@ -576,7 +715,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "\"$(inherited) @executable_path/Frameworks\"";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "\"$(inherited) @executable_path/Frameworks\"";
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 4.0;
+				MARKETING_VERSION = 5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "CHIA.Free-Photo-CleanUp-APP";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -684,6 +823,35 @@
 			};
 			name = Release;
 		};
+		5E2F0BFF2BE934A33EE0C16C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = App.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 6;
+				DEVELOPMENT_TEAM = MY8WU4892D;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "BestOneWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Smart AI Photo Cleaner";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 5.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "CHIA.Free-Photo-CleanUp-APP.BestOneWidget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -719,6 +887,15 @@
 			buildConfigurations = (
 				57CE0D6B2E384B9700E0A068 /* Debug */,
 				57CE0D6C2E384B9700E0A068 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FC946DC58DC32CE948D3210B /* Build configuration list for PBXNativeTarget "BestOneWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5E2F0BFF2BE934A33EE0C16C /* Release */,
+				0FBF4BA343B49ECCA87C7721 /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

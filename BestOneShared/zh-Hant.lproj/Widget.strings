@@ -1,0 +1,11 @@
+"widget_pack" = "今日照片包";
+"widget_pack_description" = "點一下即可開始今日照片包。";
+"widget_question" = "選哪一張？";
+"widget_again" = "再玩一包？";
+"widget_ready" = "3 組，一分鐘玩完";
+"widget_played" = "今天玩過了";
+"widget_days" = "本月 %d 天";
+"widget_album" = "最佳相簿";
+"widget_album_description" = "展示本月最佳照片。可在 App 設定中開啟照片顯示。";
+"widget_album_count" = "%d 張";
+"widget_month_photo" = "%@ 的最佳照片";

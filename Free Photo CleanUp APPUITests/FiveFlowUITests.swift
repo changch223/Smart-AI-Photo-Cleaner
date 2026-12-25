@@ -1,0 +1,146 @@
+//
+//  FiveFlowUITests.swift
+//  5.0 の画面を、写真が入ったシミュレータで通しで確認する
+//
+
+import XCTest
+
+final class FiveFlowUITests: XCTestCase {
+    private let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+    override func setUp() { continueAfterFailure = false }
+
+    private func launch(_ extra: [String], language: String = "en") -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(\(language))", "-storeShots", "YES"] + extra
+        app.launch()
+        let next = app.buttons.matching(NSPredicate(format: "label IN {'Continue', '続ける'}")).firstMatch
+        if next.waitForExistence(timeout: 3) {
+            next.tap()
+            let allow = springboard.buttons.matching(NSPredicate(format: "label IN {'Allow Full Access', 'フルアクセスを許可'}")).firstMatch
+            XCTAssertTrue(allow.waitForExistence(timeout: 15))
+            for _ in 0..<5 where allow.exists {
+                Thread.sleep(forTimeInterval: 1.5)
+                if allow.exists { allow.tap() }
+                _ = allow.waitForNonExistence(timeout: 3)
+            }
+        }
+        return app
+    }
+
+    /// 動いているアプリに、システム側からリンクを開かせる（ウィジェットと同じ経路）
+    @MainActor private func openLink(_ s: String) {
+        XCUIDevice.shared.system.open(URL(string: s)!)
+        let open = springboard.buttons.matching(NSPredicate(format: "label IN {'Open', '開く'}")).firstMatch
+        if open.waitForExistence(timeout: 5) { Thread.sleep(forTimeInterval: 0.8); open.tap() }
+    }
+
+    private func shot(_ name: String) {
+        let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        a.name = name
+        a.lifetime = .keepAlways
+        add(a)
+    }
+
+    private func tap(_ e: XCUIElement, _ file: StaticString = #filePath, _ line: UInt = #line) {
+        XCTAssertTrue(e.waitForExistence(timeout: 20), "\(e)", file: file, line: line)
+        e.tap()
+    }
+
+    /// 決勝戦（9 枚以上から選ぶ）→ 今月の 1 枚 → カレンダー → 画像の保存
+    @MainActor func testMonthlyFinalAndCalendar() throws {
+        let app = launch(["-seedAlbum", "YES", "-uiRoute", "final"])
+        XCTAssertTrue(app.buttons["Start with 8 photos"].waitForExistence(timeout: 30))
+        shot("final_entries")
+        app.buttons["Start with 8 photos"].tap()
+        let photos = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Choose this photo'"))
+        var matches = 0
+        while !app.buttons["See the calendar"].exists, matches < 12 {
+            let ready = expectation(for: NSPredicate(format: "count >= 2 AND SELF.firstMatch.isEnabled == YES"), evaluatedWith: photos)
+            wait(for: [ready], timeout: 20)
+            if matches == 0 { shot("final_duel") }
+            photos.element(boundBy: matches % 2).tap()
+            matches += 1
+            Thread.sleep(forTimeInterval: 0.6)
+        }
+        XCTAssertEqual(matches, 7)
+        shot("final_winner")
+        app.buttons["See the calendar"].tap()
+        let share = app.buttons["Share or save image"]
+        XCTAssertTrue(share.waitForExistence(timeout: 20))
+        XCTAssertTrue(app.staticTexts["1 of 12 months done. You can pick for past months any time."].exists)
+        shot("calendar")
+        if !share.isHittable { app.swipeUp() }
+        share.tap()
+        let save = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Save Image'")).firstMatch
+        XCTAssertTrue(save.waitForExistence(timeout: 20))
+        shot("calendar_share")
+        save.tap()
+        Thread.sleep(forTimeInterval: 3)
+        XCTAssertEqual(app.state, .runningForeground, "写真への保存で落ちない")
+        app.navigationBars["Year Calendar"].buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["Pick again"].waitForExistence(timeout: 10))
+        shot("album")
+    }
+
+    @MainActor func testThemesTasteAndWidgets() throws {
+        var app = launch(["-seedAlbum", "YES", "-uiRoute", "themes"])
+        tap(app.buttons["Sunset"])
+        shot("theme_sunset")
+        XCTAssertFalse(app.buttons["Use this theme"].exists, "未購入の柄は使えない")
+        app.buttons["Celebration"].tap(); shot("theme_party")
+        app.buttons["Sea"].tap(); shot("theme_sea")
+        app = launch(["-uiRoute", "taste"])
+        XCTAssertTrue(app.staticTexts["Still getting to know you"].waitForExistence(timeout: 20))
+        shot("taste")
+        app = launch(["-uiRoute", "widgets", "-WidgetSync.showsPhoto", "YES"], language: "ja")
+        Thread.sleep(forTimeInterval: 4)
+        app = launch(["-uiRoute", "widgets", "-WidgetSync.showsPhoto", "YES"], language: "ja")
+        Thread.sleep(forTimeInterval: 3)
+        shot("widgets")
+    }
+
+    @MainActor func testReminderSettings() throws {
+        let app = launch(["-uiRoute", "settings"])
+        let toggle = app.switches["Remind me to play"]
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 20))
+        for _ in 0..<4 where !toggle.exists { app.swipeUp(velocity: .slow) }
+        XCTAssertFalse(app.switches["Send usage data"].exists, "送り先が未設定の間は出さない")
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+        let allow = springboard.buttons.matching(NSPredicate(format: "label IN {'Allow', '許可'}")).firstMatch
+        if allow.waitForExistence(timeout: 5) { Thread.sleep(forTimeInterval: 1); allow.tap() }
+        let wednesday = app.buttons["Wednesday"]
+        XCTAssertTrue(wednesday.waitForExistence(timeout: 10))
+        wednesday.tap()
+        XCTAssertTrue(wednesday.isSelected && app.buttons["Sunday"].isSelected)
+        shot("reminder")
+        for d in ["Wednesday", "Sunday", "Saturday"] { app.buttons[d].tap() }
+        app.swipeUp(velocity: .slow)
+        XCTAssertTrue(app.staticTexts["With no days selected, you’ll be reminded on the 1st of each month."].waitForExistence(timeout: 5))
+        if !toggle.isHittable { app.swipeDown(velocity: .slow) }
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+        XCTAssertTrue(wednesday.waitForNonExistence(timeout: 5))
+    }
+
+    /// 対戦中に友だちに聞く。リンクで開いても、途中のパックは消えない
+    @MainActor func testAskFriendAndLinks() throws {
+        let app = launch([])
+        XCTAssertTrue(app.buttons["Best Album"].waitForExistence(timeout: 30))
+        openLink("bestone://pack")
+        let ask = app.buttons["Ask a friend"]
+        XCTAssertTrue(ask.waitForExistence(timeout: 60))
+        let ready = expectation(for: NSPredicate(format: "isEnabled == YES"), evaluatedWith: ask)
+        wait(for: [ready], timeout: 20)
+        shot("duel_ask")
+        ask.tap()
+        XCTAssertTrue(app.buttons["Choose who to ask"].waitForExistence(timeout: 20))
+        shot("ask")
+        app.navigationBars["Ask a friend"].buttons["Close"].tap()
+        XCTAssertTrue(app.buttons["Choose who to ask"].waitForNonExistence(timeout: 5))
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Choose this photo'")).firstMatch.tap()
+        let undo = app.buttons["Undo"]
+        XCTAssertTrue(undo.waitForExistence(timeout: 10) && undo.isEnabled)
+        openLink("bestone://album")
+        Thread.sleep(forTimeInterval: 2)
+        XCTAssertTrue(undo.exists && undo.isEnabled, "途中のパックが続く")
+    }
+}

@@ -1,16 +1,25 @@
 import SwiftUI
 import UIKit
 import GoogleMobileAds
+import UserNotifications
 
-final class AppDelegate: NSObject, UIApplicationDelegate {
+final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     func application(
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil
     ) -> Bool {
+        UNUserNotificationCenter.current().delegate = self
         MobileAds.shared.start(completionHandler: nil)
         InterstitialAdManager.shared.preload()
         return true
     }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        await MainActor.run { DeepLink.shared.open(.pack) }
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                willPresent notification: UNNotification) async -> UNNotificationPresentationOptions { [.banner, .list] }
 }
 
 @main
@@ -38,6 +47,7 @@ struct Free_Photo_CleanUp_APPApp: App {
                 .environmentObject(photoAccess)
                 .environmentObject(purchase)
                 .environmentObject(game)
+                .onOpenURL { DeepLink.shared.open(url: $0) }
         }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
@@ -48,6 +58,7 @@ struct Free_Photo_CleanUp_APPApp: App {
                 Log.ui("scene active")
                 AppOpenAdManager.shared.handleDidBecomeActive()
                 photoAccess.refresh()
+                WidgetSync.refresh()
             default:
                 break
             }

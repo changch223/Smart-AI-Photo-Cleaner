@@ -10,10 +10,15 @@ import StoreKit
 final class PurchaseManager: ObservableObject {
     static let shared = PurchaseManager()
     static let removeAdsProductID = "CHIA.FreePhotoCleanUp.removeads"
+    /// アルバムの表紙と結果カードの柄（1 つの買い切りで全部使える）
+    static let themesProductID = "CHIA.FreePhotoCleanUp.themes"
+    private static let themesKey = "PurchaseManager.ownsThemes"
     private static let adFreeKey = "PurchaseManager.isAdFree"
 
     @Published private(set) var isAdFree: Bool
+    @Published private(set) var ownsThemes: Bool
     @Published private(set) var product: Product?
+    @Published private(set) var themesProduct: Product?
     @Published private(set) var isWorking = false
 
     private var updatesTask: Task<Void, Never>?
@@ -23,6 +28,7 @@ final class PurchaseManager: ObservableObject {
 
     private init() {
         isAdFree = UserDefaults.standard.bool(forKey: Self.adFreeKey)
+        ownsThemes = UserDefaults.standard.bool(forKey: Self.themesKey)
         updatesTask = Task { [weak self] in
             for await result in Transaction.updates {
                 await self?.handle(result)
@@ -33,18 +39,19 @@ final class PurchaseManager: ObservableObject {
 
     func loadProduct() async {
         do {
-            let products = try await Product.products(for: [Self.removeAdsProductID])
-            product = products.first
-            Log.purchase("product loaded: \(product != nil ? "available" : "not found")")
+            let products = try await Product.products(for: [Self.removeAdsProductID, Self.themesProductID])
+            product = products.first { $0.id == Self.removeAdsProductID }
+            themesProduct = products.first { $0.id == Self.themesProductID }
+            Log.purchase("product loaded: \(product != nil ? "available" : "not found") themes: \(themesProduct != nil ? "available" : "not found")")
         } catch {
-            product = nil
             Log.purchase("product load failed: \(error.localizedDescription)")
         }
     }
 
-    func purchase() async -> Bool {
-        if product == nil { await loadProduct() }
-        guard let product else { return false }
+    func purchase(_ id: String = PurchaseManager.removeAdsProductID) async -> Bool {
+        func current() -> Product? { id == Self.themesProductID ? themesProduct : product }
+        if current() == nil { await loadProduct() }
+        guard let product = current(), !isWorking else { return false }
         isWorking = true
         defer { isWorking = false }
         do {
@@ -52,12 +59,12 @@ final class PurchaseManager: ObservableObject {
             switch result {
             case .success(let verification):
                 guard case .verified(let transaction) = verification else { return false }
-                if transaction.productID == Self.removeAdsProductID, transaction.revocationDate == nil {
-                    setAdFree(true, source: "purchase", authoritative: true)
+                if transaction.revocationDate == nil {
+                    setOwned(transaction.productID, true, source: "purchase", authoritative: true)
                 }
                 await transaction.finish()
                 Analytics.log("purchase_success")
-                return isAdFree
+                return transaction.productID == id && transaction.revocationDate == nil
             case .userCancelled:
                 Log.purchase("purchase: user cancelled")
                 return false
@@ -84,9 +91,7 @@ final class PurchaseManager: ObservableObject {
 
     private func handle(_ result: VerificationResult<Transaction>) async {
         guard case .verified(let transaction) = result else { return }
-        if transaction.productID == Self.removeAdsProductID {
-            setAdFree(transaction.revocationDate == nil, source: "transaction update", authoritative: true)
-        }
+        setOwned(transaction.productID, transaction.revocationDate == nil, source: "transaction update", authoritative: true)
         await transaction.finish()
     }
 
@@ -103,23 +108,31 @@ final class PurchaseManager: ObservableObject {
 
     private func refreshOnce() async {
         let versionAtStart = stateVersion
-        var found = false
+        var found = Set<String>()
         for await result in Transaction.currentEntitlements {
-            if case .verified(let t) = result, t.productID == Self.removeAdsProductID, t.revocationDate == nil {
-                found = true
-            }
+            if case .verified(let t) = result, t.revocationDate == nil { found.insert(t.productID) }
         }
         guard versionAtStart == stateVersion else {
             Log.purchase("entitlement refresh discarded (newer purchase/update result exists)")
             return
         }
-        setAdFree(found, source: "entitlements", authoritative: false)
+        for id in [Self.removeAdsProductID, Self.themesProductID] {
+            setOwned(id, found.contains(id), source: "entitlements", authoritative: false)
+        }
     }
 
-    private func setAdFree(_ value: Bool, source: String, authoritative: Bool) {
+    private func setOwned(_ id: String, _ value: Bool, source: String, authoritative: Bool) {
         if authoritative { stateVersion += 1 }
-        if isAdFree != value { Log.purchase("adFree \(isAdFree) -> \(value) (\(source))") }
-        isAdFree = value
-        UserDefaults.standard.set(value, forKey: Self.adFreeKey)
+        switch id {
+        case Self.removeAdsProductID:
+            if isAdFree != value { Log.purchase("adFree \(isAdFree) -> \(value) (\(source))") }
+            isAdFree = value
+            UserDefaults.standard.set(value, forKey: Self.adFreeKey)
+        case Self.themesProductID:
+            if ownsThemes != value { Log.purchase("themes \(ownsThemes) -> \(value) (\(source))") }
+            ownsThemes = value
+            UserDefaults.standard.set(value, forKey: Self.themesKey)
+        default: break
+        }
     }
 }

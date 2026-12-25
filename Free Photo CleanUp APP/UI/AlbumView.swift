@@ -10,7 +10,9 @@ import SwiftUI
 struct AlbumView: View {
     @EnvironmentObject private var store: GameStore
     @EnvironmentObject private var router: Router
-    @State private var live: Set<String>?
+    @EnvironmentObject private var purchase: PurchaseManager
+    @AppStorage(CardTheme.storageKey) private var storedTheme = ""
+    @State private var isReady = false
     @ObservedObject private var meta = AssetMeta.shared
     @State private var zoom: String?
 
@@ -21,8 +23,8 @@ struct AlbumView: View {
     }
 
     private var months: [Month] {
-        guard let live else { return [] }
-        let entries = store.data.album.filter { live.contains($0.id) }.sorted { $0.chosenAt > $1.chosenAt }
+        guard isReady else { return [] }
+        let entries = store.data.album.filter { !store.missing.contains($0.id) }.sorted { $0.chosenAt > $1.chosenAt }
         let grouped = Dictionary(grouping: entries) { String(GameData.dayKey($0.chosenAt).prefix(7)) }
         return grouped.keys.sorted(by: >).map { key in
             let list = grouped[key] ?? []
@@ -33,13 +35,22 @@ struct AlbumView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                HStack {
-                    stat("\(store.data.points)", L("result_points"))
-                    stat("\(store.data.daysPlayed(inMonthOf: Date()))", L("album_days"))
+                VStack(alignment: .leading, spacing: 14) {
+                    Text(L("album_title")).font(.system(.title, design: .rounded).weight(.bold))
+                    HStack {
+                        stat("\(store.data.points)", L("result_points"))
+                        stat("\(store.data.daysPlayed(inMonthOf: Date()))", L("album_days"))
+                    }
                 }
-                .cardSurface(padding: 16)
+                .modifier(ThemedCard(theme: .current(stored: storedTheme, owned: purchase.ownsThemes)))
 
-                if live != nil && months.isEmpty {
+                if isReady, !store.data.album.isEmpty {
+                    ResultCard(icon: "calendar", tint: .brand, title: L("calendar_title"), subtitle: L("calendar_card")) {
+                        router.push(.calendar)
+                    }
+                }
+
+                if isReady && months.isEmpty {
                     VStack(spacing: 14) {
                         CatIllustration()
                             .frame(width: 150, height: 150)
@@ -65,7 +76,13 @@ struct AlbumView: View {
                 ForEach(months) { m in
                     VStack(alignment: .leading, spacing: 10) {
                         Text(m.title).font(.system(.title2, design: .rounded).weight(.bold))
-                        page(m.ids)
+                        page(m)
+                        if m.ids.count >= 2 {
+                            Button(store.winner(ofMonth: m.id) == nil ? L("final_decide") : L("final_again")) {
+                                router.push(.final(month: m.id))
+                            }
+                            .buttonStyle(GhostButtonStyle())
+                        }
                     }
                 }
             }
@@ -74,23 +91,31 @@ struct AlbumView: View {
         .background(Color.appBackground)
         .navigationTitle(L("album_title"))
         .navigationBarTitleDisplayMode(.inline)
-        .task { live = await DeletionService.existingIDs(among: store.data.album.map(\.id)) }
+        .task { await store.refreshMissing()
+            isReady = true }
         .fullScreenCover(isPresented: Binding(get: { zoom != nil }, set: { if !$0 { zoom = nil } })) {
             if let zoom { PhotoViewer(id: zoom) }
         }
     }
 
-    /// 最新の 1 枚を大きく、残りを 3 列で
-    private func page(_ ids: [String]) -> some View {
-        VStack(spacing: 6) {
-            if let first = ids.first { tile(first, ratio: 1.4, side: 400) }
+    /// 今月の 1 枚（まだなら最新の 1 枚）を大きく、残りを 3 列で
+    private func page(_ m: Month) -> some View {
+        let winner = store.winner(ofMonth: m.id)
+        let ids = [winner].compactMap { $0 } + m.ids.filter { $0 != winner }
+        return VStack(spacing: 6) {
+            if let first = ids.first {
+                tile(first, m.id, ratio: 1.4, side: 400)
+                    .overlay(alignment: .topLeading) {
+                        if winner != nil { CornerBadge(systemName: "crown.fill", color: .brand, size: 32).padding(10) }
+                    }
+            }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
-                ForEach(ids.dropFirst(), id: \.self) { tile($0, ratio: 1, side: 130) }
+                ForEach(ids.dropFirst(), id: \.self) { tile($0, m.id, ratio: 1, side: 130) }
             }
         }
     }
 
-    private func tile(_ id: String, ratio: CGFloat, side: CGFloat) -> some View {
+    private func tile(_ id: String, _ month: String, ratio: CGFloat, side: CGFloat) -> some View {
         Button { zoom = id } label: {
             Color.clear.aspectRatio(ratio, contentMode: .fit)
                 .overlay { AssetImage(id: id, side: side) }
@@ -100,14 +125,17 @@ struct AlbumView: View {
         .buttonStyle(PressScaleStyle())
         .accessibilityLabel(AssetMeta.dateString(id))
         .contextMenu {
+            if store.winner(ofMonth: month) != id {
+                Button(L("final_make_winner"), systemImage: "crown") { store.setWinner(id, month: month) }
+            }
             Button(L("album_remove"), systemImage: "minus.circle") { store.removeFromAlbum(id) }
         }
     }
 
     private func stat(_ value: String, _ label: String) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(value).font(.system(.title, design: .rounded).weight(.bold)).foregroundStyle(Color.brand).monospacedDigit()
-            Text(label).font(.footnote).foregroundStyle(Color.secondary)
+            Text(value).font(.system(.title, design: .rounded).weight(.bold)).monospacedDigit()
+            Text(label).font(.footnote)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)

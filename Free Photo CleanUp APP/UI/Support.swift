@@ -37,6 +37,10 @@ enum CleanupKind: String, Hashable, CaseIterable {
 enum Route: Hashable {
     case pack
     case album
+    case final(month: String)
+    case calendar
+    case themes
+    case taste
     case similar
     case grid(CleanupKind)
     case completion(count: Int, bytes: Int64, kind: CleanupKind)
@@ -54,6 +58,37 @@ final class Router: ObservableObject {
     func push(_ route: Route) { path.append(route) }
     func popToRoot() { path = [] }
     func replace(with route: Route) { path = [route] }
+}
+
+/// ウィジェットと通知から開く画面。写真の許可がまだなら、許可されるまで待つ
+@MainActor
+final class DeepLink: ObservableObject {
+    static let shared = DeepLink()
+    @Published var pending: Route?
+
+    func open(url: URL) {
+        guard url.scheme == WidgetFiles.packURL.scheme else { return }
+        switch url.host {
+        case WidgetFiles.packURL.host: open(.pack)
+        case WidgetFiles.albumURL.host: open(.album)
+        default: break
+        }
+    }
+
+    func open(_ route: Route) {
+        AppOpenAdManager.skipNext = UIApplication.shared.applicationState != .active
+        pending = route
+    }
+
+    /// 途中のパック、決勝戦、整理の確認があれば、そのまま続けてもらう
+    static func canLeave(_ path: [Route]) -> Bool {
+        path.allSatisfy {
+            switch $0 {
+            case .album, .calendar, .themes, .taste, .settings, .privacy, .completion: return true
+            default: return false
+            }
+        }
+    }
 }
 
 // MARK: - 種別メタデータ

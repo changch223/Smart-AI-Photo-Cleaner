@@ -105,6 +105,41 @@
           }
         }
       }
+    },
+    "NSPhotoLibraryAddUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saves the images you choose, such as your year calendar, to your photo library."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年間カレンダーなど、あなたが保存を選んだ画像を写真に追加するために使います。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用于将您选择保存的图片（例如年度日历）添加到照片图库。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用於將您選擇儲存的圖片（例如年度日曆）加入照片圖庫。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用於將您選擇儲存的圖片（例如年度日曆）加入相片圖庫。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

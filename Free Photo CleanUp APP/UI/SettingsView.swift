@@ -10,15 +10,22 @@ struct SettingsView: View {
     @EnvironmentObject private var access: PhotoAccess
     @EnvironmentObject private var purchase: PurchaseManager
     @EnvironmentObject private var router: Router
+    @EnvironmentObject private var game: GameStore
 
     @State private var reminderOn = ReminderScheduler.isEnabled
     @State private var reminderDenied = false
+    @State private var plan = ReminderScheduler.plan
+    @State private var reminderTask: Task<Void, Never>?
+    @State private var widgetPhoto = WidgetSync.showsPhoto
+    @State private var usageOn = UsageReporter.shared.isOn
     @State private var showRescan = false
 
     var body: some View {
         List {
             adsSection
+            gameSection
             reminderSection
+            if UsageReporter.shared.isAvailable { usageSection }
             accessSection
             statsSection
             scanSection
@@ -80,20 +87,86 @@ struct SettingsView: View {
         Section {
             Toggle(L("settings_reminder"), isOn: Binding(
                 get: { reminderOn },
-                set: { on in
-                    reminderOn = on
-                    Task {
-                        let applied = await ReminderScheduler.setEnabled(on)
-                        reminderOn = applied
-                        reminderDenied = on && !applied
+                set: { reminderOn = $0; applyReminder(after: 0) }))
+            if reminderOn {
+                HStack(spacing: 4) {
+                    ForEach(weekdays, id: \.self) { day in
+                        let on = plan.days.contains(day)
+                        Button {
+                            Haptics.selection()
+                            if on { plan.days.remove(day) } else { plan.days.insert(day) }
+                            applyReminder(after: 0.6)
+                        } label: {
+                            Text(Calendar.current.veryShortStandaloneWeekdaySymbols[day - 1])
+                                .font(.headline)
+                                .foregroundStyle(on ? Color.onBrand : Color.primary)
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                                .background(on ? Color.brand : Color.surfaceAlt, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Calendar.current.standaloneWeekdaySymbols[day - 1])
+                        .accessibilityAddTraits(on ? .isSelected : [])
                     }
-                }))
+                }
+                DatePicker(L("settings_reminder_time"), selection: Binding(
+                    get: { Calendar.current.date(bySettingHour: plan.hour, minute: plan.minute, second: 0, of: Date()) ?? Date() },
+                    set: { date in
+                        let c = Calendar.current.dateComponents([.hour, .minute], from: date)
+                        plan.hour = c.hour ?? plan.hour
+                        plan.minute = c.minute ?? plan.minute
+                        applyReminder(after: 0.6)
+                    }), displayedComponents: .hourAndMinute)
+            }
         } header: {
             Text(L("settings_reminder_section"))
         } footer: {
             if reminderDenied {
                 Text(L("settings_reminder_denied"))
+            } else if reminderOn {
+                Text(plan.days.isEmpty ? L("settings_reminder_monthly") : L("settings_reminder_days"))
             }
+        }
+    }
+
+    /// 地域の「週の始まり」に合わせた並び
+    private var weekdays: [Int] { (0..<7).map { (Calendar.current.firstWeekday - 1 + $0) % 7 + 1 } }
+
+    /// 続けて変更したときは、最後の内容だけを予約する
+    private func applyReminder(after delay: Double) {
+        reminderTask?.cancel()
+        let on = reminderOn, plan = plan, previous = reminderTask
+        reminderTask = Task {
+            await previous?.value
+            try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+            guard !Task.isCancelled else { return }
+            let applied = await ReminderScheduler.apply(on: on, plan: plan)
+            guard !Task.isCancelled else { return }
+            reminderOn = applied
+            reminderDenied = on && !applied
+        }
+    }
+
+    private var gameSection: some View {
+        Section {
+            NavigationLink(value: Route.themes) { Text(L("themes_title")) }
+            NavigationLink(value: Route.taste) { LabeledContent(L("learn_title"), value: game.data.taste.title) }
+            Toggle(L("settings_widget_photo"), isOn: $widgetPhoto)
+                .onChange(of: widgetPhoto) { _, on in WidgetSync.showsPhoto = on }
+        } header: {
+            Text(L("settings_game"))
+        } footer: {
+            Text(L("settings_widget_photo_note"))
+        }
+    }
+
+    private var usageSection: some View {
+        Section {
+            Toggle(L("usage_toggle"), isOn: $usageOn)
+                .onChange(of: usageOn) { _, on in UsageReporter.shared.isOn = on }
+        } header: {
+            Text(L("usage_section"))
+        } footer: {
+            Text(L("usage_note"))
         }
     }
 
@@ -158,6 +231,7 @@ struct PrivacyView: View {
                 section("privacy_upload_title", "privacy_upload_body")
                 section("privacy_deleted_title", "privacy_deleted_body")
                 section("privacy_ads_title", "privacy_ads_body")
+                if UsageReporter.shared.isAvailable { section("usage_section", "usage_note") }
             }
             .padding(16)
         }

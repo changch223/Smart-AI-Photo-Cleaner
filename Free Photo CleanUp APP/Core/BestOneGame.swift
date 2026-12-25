@@ -84,6 +84,8 @@ struct RoundResult: Equatable {
     var unseen: Set<String> = []
     /// 「いらない」と明示された写真
     var rejected: Set<String> = []
+    /// AI が比べた値。好みの学習に使う（お気に入りで決まった組では空）
+    var measures: [ShotMeasure] = []
 
     /// 1 枚に絞ったときだけ、AI の選択と比べる
     var isCompared: Bool { aiPick != nil && picks.count == 1 }
@@ -141,7 +143,8 @@ enum PackLogic {
         return RoundResult(round: round,
                            picks: round.contenders.filter { duel.kept.contains($0) && !unseen.contains($0) },
                            kept: kept, aiPick: best?.id, reason: best?.reason,
-                           unseen: unseen, rejected: rejected.subtracting(kept))
+                           unseen: unseen, rejected: rejected.subtracting(kept),
+                           measures: best?.measures ?? [])
     }
 
     static func tasteType(_ results: [RoundResult]) -> TasteType {

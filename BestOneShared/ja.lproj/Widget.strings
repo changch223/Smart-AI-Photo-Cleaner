@@ -1,0 +1,11 @@
+"widget_pack" = "今日のパック";
+"widget_pack_description" = "タップすると、今日のパックが始まります。";
+"widget_question" = "どっちを選ぶ？";
+"widget_again" = "もう1回遊ぶ？";
+"widget_ready" = "3組、1分で遊べます";
+"widget_played" = "今日は遊びました";
+"widget_days" = "今月 %d日";
+"widget_album" = "ベストアルバム";
+"widget_album_description" = "今月の1枚を飾ります。写真の表示は、アプリの設定でオンにできます。";
+"widget_album_count" = "%d枚";
+"widget_month_photo" = "%@の1枚";

@@ -36,11 +36,32 @@ final class PhotoImageLoader {
         PHAsset.fetchAssets(withLocalIdentifiers: [id], options: nil).firstObject
     }
 
+    /// 通信しなくても、対戦画面に十分な大きさで表示できるか。結果はキャッシュしない
+    func isLocal(_ id: String) async -> Bool {
+        guard let asset = asset(for: id) else { return false }
+        let side = 1000
+        let opts = PHImageRequestOptions()
+        opts.deliveryMode = .highQualityFormat
+        opts.resizeMode = .fast
+        opts.isNetworkAccessAllowed = false
+        let state = RequestState()
+        return await withCheckedContinuation { (cont: CheckedContinuation<Bool, Never>) in
+            _ = manager.requestImage(for: asset, targetSize: CGSize(width: side, height: side), contentMode: .aspectFit, options: opts) { img, info in
+                let degraded = (info?[PHImageResultIsDegradedKey] as? Bool) ?? false
+                if degraded, info?[PHImageErrorKey] == nil { return }
+                guard state.claim() else { return }
+                let needed = CGFloat(min(side, max(asset.pixelWidth, asset.pixelHeight))) * 0.8
+                let got = img.map { max($0.size.width, $0.size.height) * $0.scale } ?? 0
+                cont.resume(returning: got >= needed)
+            }
+        }
+    }
+
     func image(for id: String,
                targetSize: CGSize,
                contentMode: PHImageContentMode = .aspectFill,
                allowNetwork: Bool = true) async -> UIImage? {
-        let key = "\(id)|\(Int(targetSize.width))x\(Int(targetSize.height))|\(contentMode.rawValue)" as NSString
+        let key = "\(id)|\(Int(targetSize.width))x\(Int(targetSize.height))|\(contentMode.rawValue)\(allowNetwork ? "" : "|local")" as NSString
         if let hit = cache.object(forKey: key) { return hit }
         guard let asset = asset(for: id) else { return nil }
 

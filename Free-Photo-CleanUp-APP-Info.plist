@@ -4,6 +4,22 @@
 <dict>
     <key>ITSAppUsesNonExemptEncryption</key>
     <false/>
+    <key>CFBundleURLTypes</key>
+    <array>
+      <dict>
+        <key>CFBundleURLName</key>
+        <string>CHIA.Free-Photo-CleanUp-APP</string>
+        <key>CFBundleURLSchemes</key>
+        <array>
+          <string>bestone</string>
+        </array>
+      </dict>
+    </array>
+    <!-- 利用状況の送り先（TelemetryDeck）。空の間は設定画面にも出さず、何も送らない -->
+    <key>TelemetryDeckAppID</key>
+    <string></string>
+    <key>TelemetryDeckNamespace</key>
+    <string></string>
     <key>GADApplicationIdentifier</key>
     <!-- Sample AdMob app ID: ca-app-pub-3940256099942544~1458002511 -->
     <string>ca-app-pub-9275380963550837~2081105873</string>

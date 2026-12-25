@@ -10,9 +10,11 @@ struct RootView: View {
     @EnvironmentObject private var access: PhotoAccess
     @EnvironmentObject private var engine: ScanEngine
     @StateObject private var router = Router()
+    @ObservedObject private var link = DeepLink.shared
 
     #if DEBUG
     @State private var debugSwipe: DebugSwipeInput?
+    @State private var showWidgets = false
     #endif
 
     var body: some View {
@@ -26,6 +28,7 @@ struct RootView: View {
         }
         #if DEBUG
         .task(id: access.canRead) { await applyDebugRoute() }
+        .fullScreenCover(isPresented: $showWidgets) { WidgetGallery() }
         .fullScreenCover(item: $debugSwipe) { input in
             SwipeCompareView(ids: input.ids, initialKeep: input.keep, bestID: input.best,
                              onFinish: { _, _ in debugSwipe = nil },
@@ -48,6 +51,11 @@ struct RootView: View {
                         destination(for: route)
                     }
             }
+            .onChange(of: link.pending, initial: true) { _, route in
+                guard let route else { return }
+                link.pending = nil
+                if DeepLink.canLeave(router.path) { router.path = [route] }
+            }
         @unknown default:
             AccessDeniedView()
         }
@@ -60,6 +68,14 @@ struct RootView: View {
             PackView()
         case .album:
             AlbumView()
+        case .final(let month):
+            MonthlyFinalView(month: month)
+        case .calendar:
+            YearCalendarView()
+        case .themes:
+            ThemesView()
+        case .taste:
+            TasteView()
         case .similar:
             SimilarReviewView()
         case .grid(let kind):
@@ -88,6 +104,7 @@ struct RootView: View {
     /// スクリーンショット撮影用: `-uiRoute <similar|blurry|screenshots|videos|settings|completion|swipe>`
     private func applyDebugRoute() async {
         guard access.canRead else { return }
+        await GameStore.shared.seedIfRequested()
         let args = ProcessInfo.processInfo.arguments
         guard let i = args.firstIndex(of: "-uiRoute"), let name = args[safe: i + 1] else { return }
         try? await Task.sleep(nanoseconds: 600_000_000)
@@ -98,6 +115,11 @@ struct RootView: View {
             }
             router.path = [.pack]
         case "album": router.path = [.album]
+        case "final": router.path = [.final(month: DayKey.month(Date()))]
+        case "calendar": router.path = [.calendar]
+        case "themes": router.path = [.themes]
+        case "taste": router.path = [.taste]
+        case "widgets": showWidgets = true
         case "similar": router.path = [.similar]
         case "blurry": router.path = [.grid(.blurry)]
         case "screenshots": router.path = [.grid(.screenshots)]
@@ -116,3 +138,32 @@ struct RootView: View {
     }
     #endif
 }
+
+#if DEBUG
+/// ウィジェットの見た目を実寸で確認する
+private struct WidgetGallery: View {
+    var body: some View {
+        let files = WidgetFiles.shared
+        let s = files?.load() ?? WidgetSnapshot()
+        let photo = s.photoID == nil ? nil : files.flatMap { UIImage(contentsOfFile: $0.photoURL.path) }
+        ScrollView {
+            VStack(spacing: 14) {
+                HStack(spacing: 14) {
+                    box(148) { PackWidgetContent(size: .small, snapshot: s, date: Date()).padding(16) }
+                    box(148) { PhotoWidgetContent(snapshot: s, photo: photo) }
+                }
+                box(310) { PackWidgetContent(size: .medium, snapshot: s, date: Date()).padding(16) }
+                HStack {
+                    PackWidgetContent(size: .circle, snapshot: s, date: Date()).frame(width: 60, height: 60).background(.gray.opacity(0.3), in: Circle())
+                    PackWidgetContent(size: .rectangle, snapshot: s, date: Date()).frame(width: 150, height: 66)
+                }
+                box(148) { PhotoWidgetContent(snapshot: WidgetSnapshot(), photo: nil) }
+            }
+            .padding(.top, 30)
+        }
+    }
+    private func box(_ width: CGFloat, @ViewBuilder _ content: () -> some View) -> some View {
+        content().frame(width: width, height: 148).background(WidgetColor.brand).clipShape(RoundedRectangle(cornerRadius: 22))
+    }
+}
+#endif

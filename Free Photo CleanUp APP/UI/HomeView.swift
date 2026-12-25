@@ -26,6 +26,12 @@ struct HomeView: View {
         ScrollView {
             VStack(spacing: 14) {
                 packCard
+                if let month = game.data.dueFinal(now: Date(), missing: game.missing) {
+                    ResultCard(icon: "crown", tint: .caution, title: L("final_card", DayKey.monthTitle(month)),
+                               subtitle: L("final_card_sub", min(game.liveIDs(inMonth: month).count, Tournament.maxEntries))) {
+                        router.push(.final(month: month))
+                    }
+                }
                 ResultCard(icon: "book.closed", tint: .brand, title: L("album_title"),
                            subtitle: game.data.album.isEmpty ? L("album_card_empty") : L("album_card_days", game.data.daysPlayed(inMonthOf: Date()))) {
                     router.push(.album)
