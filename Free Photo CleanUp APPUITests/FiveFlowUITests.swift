@@ -75,9 +75,12 @@ final class FiveFlowUITests: XCTestCase {
         XCTAssertTrue(save.waitForExistence(timeout: 20))
         shot("calendar_share")
         save.tap()
-        Thread.sleep(forTimeInterval: 3)
+        // 保存が終わるとシートが閉じる。閉じる前に「戻る」を押しても効かない
+        XCTAssertTrue(save.waitForNonExistence(timeout: 20))
+        let back = app.navigationBars["Year Calendar"].buttons.firstMatch
+        wait(for: [expectation(for: NSPredicate(format: "isHittable == YES"), evaluatedWith: back)], timeout: 10)
         XCTAssertEqual(app.state, .runningForeground, "写真への保存で落ちない")
-        app.navigationBars["Year Calendar"].buttons.firstMatch.tap()
+        back.tap()
         XCTAssertTrue(app.buttons["Pick again"].waitForExistence(timeout: 10))
         shot("album")
     }
