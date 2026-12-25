@@ -34,6 +34,7 @@ struct MonthlyFinalView: View {
         .fullScreenCover(isPresented: Binding(get: { zoom != nil }, set: { if !$0 { zoom = nil } })) {
             if let zoom { PhotoViewer(id: zoom) }
         }
+        .onChange(of: game.map { $0.canUndo && $0.winner == nil } ?? false, initial: true) { _, on in router.isGameInProgress = on }
         .task {
             guard ids == nil else { return }
             await store.refreshMissing()

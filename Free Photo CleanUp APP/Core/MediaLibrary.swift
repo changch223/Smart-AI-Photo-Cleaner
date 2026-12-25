@@ -37,7 +37,10 @@ final class PhotoImageLoader {
     }
 
     /// 通信しなくても、対戦画面に十分な大きさで表示できるか。結果はキャッシュしない
-    func isLocal(_ id: String) async -> Bool {
+    func isLocal(_ id: String) async -> Bool { await isLocal(id, timeout: 1) }
+
+    /// 返事がないときは timeout 秒で「端末にない」とみなし、要求を取り消す
+    private func isLocal(_ id: String, timeout: TimeInterval) async -> Bool {
         guard let asset = asset(for: id) else { return false }
         let side = 1000
         let opts = PHImageRequestOptions()
@@ -46,13 +49,19 @@ final class PhotoImageLoader {
         opts.isNetworkAccessAllowed = false
         let state = RequestState()
         return await withCheckedContinuation { (cont: CheckedContinuation<Bool, Never>) in
-            _ = manager.requestImage(for: asset, targetSize: CGSize(width: side, height: side), contentMode: .aspectFit, options: opts) { img, info in
+            let reqID = manager.requestImage(for: asset, targetSize: CGSize(width: side, height: side), contentMode: .aspectFit, options: opts) { img, info in
                 let degraded = (info?[PHImageResultIsDegradedKey] as? Bool) ?? false
                 if degraded, info?[PHImageErrorKey] == nil { return }
                 guard state.claim() else { return }
                 let needed = CGFloat(min(side, max(asset.pixelWidth, asset.pixelHeight))) * 0.8
                 let got = img.map { max($0.size.width, $0.size.height) * $0.scale } ?? 0
                 cont.resume(returning: got >= needed)
+            }
+            state.setRequestID(reqID, manager: manager)
+            DispatchQueue.global().asyncAfter(deadline: .now() + timeout) {
+                guard state.claim() else { return }
+                state.cancel()
+                cont.resume(returning: false)
             }
         }
     }

@@ -105,6 +105,12 @@ struct FiveTests {
         let entries = (0..<20).map { "{\"standardHit\":\($0 < 12),\"learnedHit\":\($0 < 8)}" }.joined(separator: ",")
         let t = try JSONDecoder().decode(TasteModel.self, from: Data("{\"faceWeight\":0.75,\"log\":[\(entries)]}".utf8))
         #expect(t.isPaused && t.effectiveWeight == 0.5)
+        let same = entries.replacingOccurrences(of: "\"learnedHit\":false", with: "\"learnedHit\":true")
+        let better = try JSONDecoder().decode(TasteModel.self, from: Data("{\"faceWeight\":0.75,\"log\":[\(same)]}".utf8))
+        #expect(!better.isPaused)
+        let equal = (0..<20).map { "{\"standardHit\":\($0 < 12),\"learnedHit\":\($0 >= 8)}" }.joined(separator: ",")
+        #expect(try JSONDecoder().decode(TasteModel.self, from: Data("{\"faceWeight\":0.7,\"log\":[\(equal)]}".utf8)).isPaused)
+        #expect(try !JSONDecoder().decode(TasteModel.self, from: Data("{\"faceWeight\":0.5,\"log\":[\(equal)]}".utf8)).isPaused)
         let wild = try JSONDecoder().decode(TasteModel.self, from: Data("{\"faceWeight\":9}".utf8))
         #expect(wild.faceWeight == 0.8)
     }
@@ -178,8 +184,23 @@ struct FiveTests {
     }
 
     @MainActor @Test func linksNeverInterruptAGame() {
-        #expect(DeepLink.canLeave([]) && DeepLink.canLeave([.album, .calendar]))
-        #expect(!DeepLink.canLeave([.pack]) && !DeepLink.canLeave([.similar]) && !DeepLink.canLeave([.album, .final(month: "2026-12")]))
+        #expect(DeepLink.canLeave([], gameInProgress: false) && DeepLink.canLeave([.album, .calendar], gameInProgress: false))
+        #expect(!DeepLink.canLeave([.pack], gameInProgress: true) && !DeepLink.canLeave([.similar], gameInProgress: false))
+        // 終わったパックと、削除が終わった画面からは移動できる
+        #expect(DeepLink.canLeave([.pack], gameInProgress: false))
+        #expect(DeepLink.canLeave([.grid(.blurry), .completion(count: 1, bytes: 1, kind: .blurry)], gameInProgress: false))
+        let router = Router()
+        router.path = [.pack]; router.isGameInProgress = true
+        router.push(.album)
+        #expect(router.isGameInProgress)
+        router.popToRoot()
+        #expect(!router.isGameInProgress)
+    }
+
+    @Test func themesDoNotDiscardRemoveAdsResult() {
+        let ads = PurchaseManager.removeAdsProductID, themes = PurchaseManager.themesProductID
+        #expect(PurchaseManager.isCurrent(ads, [:], [themes: 1]))
+        #expect(!PurchaseManager.isCurrent(themes, [:], [themes: 1]))
     }
 
     // MARK: 利用状況
@@ -202,10 +223,16 @@ struct FiveTests {
         r.record("pack_started", ["rounds": 3, "similar": 2, "bytes": 99])
         let item = try #require((try JSONSerialization.jsonObject(with: sent[0].httpBody!) as? [[String: Any]])?.first)
         #expect(sent[0].url?.absoluteString == "https://nom.telemetrydeck.com/v3/test/")
-        #expect(Set(item.keys) == ["appID", "clientUser", "sessionID", "type", "receivedAt", "isTestMode", "Game.rounds", "Game.similar"])
+        #expect(Set(item.keys) == ["appID", "clientUser", "sessionID", "type", "receivedAt", "isTestMode", "Game.rounds"])
+        r.isOn = false
+        r.isOn = true
+        r.record("final_finished", ["photos": 4])
+        let next = try #require((try JSONSerialization.jsonObject(with: sent[1].httpBody!) as? [[String: Any]])?.first)
+        #expect(next["clientUser"] as? String != item["clientUser"] as? String && next["sessionID"] as? String != item["sessionID"] as? String)
+        #expect(next["Game.photos"] == nil)
         r.isOn = false
         r.record("pack_started", ["rounds": 3])
-        #expect(sent.count == 1)
+        #expect(sent.count == 2)
     }
 
     // MARK: 翻訳

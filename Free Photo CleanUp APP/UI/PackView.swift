@@ -96,6 +96,7 @@ struct PackView: View {
         .navigationDestination(isPresented: $showCandidates) {
             if let session { PackCandidatesView(results: session.results, restored: $restored) }
         }
+        .onChange(of: hasProgress || showCandidates, initial: true) { _, on in router.isGameInProgress = on }
         .task(id: packToken) { await load() }
         // 「まだ写真がありません」の間に似た写真が見つかったら、そのままパックを始める
         .onChange(of: engine.similarGroups.isEmpty) { _, isEmpty in

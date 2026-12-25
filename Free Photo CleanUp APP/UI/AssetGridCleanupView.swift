@@ -12,6 +12,8 @@ struct AssetGridCleanupView: View {
     @ObservedObject private var meta = AssetMeta.shared   // 日付/長さが取得できたら再描画
 
     @State private var selected = Set<String>()
+    /// お気に入りとベストアルバムの写真。「すべて選択」では選ばない（1 枚ずつなら選べる）
+    @State private var protected = Set<String>()
     @State private var preview: PreviewStart?
     @State private var isDeleting = false
     @State private var errorMessage: String?
@@ -31,7 +33,17 @@ struct AssetGridCleanupView: View {
         guard !sel.isEmpty else { return 0 }
         return items.reduce(0) { sel.contains($1.id) ? $0 + $1.bytes : $0 }
     }
-    private var allSelected: Bool { !items.isEmpty && validSelection.count == items.count }
+    private var allSelected: Bool {
+        let sel = validSelection
+        return !sel.isEmpty && items.allSatisfy { sel.contains($0.id) || protected.contains($0.id) }
+    }
+
+    private func toggleAll() async {
+        if allSelected { selected = []; return }
+        let ids = items.map(\.id)
+        protected = await BestShotPicker.currentFavorites(in: ids).union(GameStore.shared.albumIDs.intersection(ids))
+        selected.formUnion(Set(ids).subtracting(protected))
+    }
     private var isVideo: Bool { kind == .videos }
 
     var body: some View {
@@ -45,6 +57,13 @@ struct AssetGridCleanupView: View {
                             .font(.footnote)
                             .foregroundStyle(Color.secondary)
                             .padding(.horizontal, 12)
+                        if !protected.isEmpty {
+                            Label(L("grid_protected", protected.count), systemImage: "heart")
+                                .font(.footnote)
+                                .foregroundStyle(Color.brand)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.horizontal, 12)
+                        }
                         grid
                     }
                     .padding(.vertical, 8)
@@ -59,7 +78,7 @@ struct AssetGridCleanupView: View {
                 if !items.isEmpty {
                     Button(allSelected ? L("grid_deselect_all") : L("grid_select_all")) {
                         Haptics.selection()
-                        selected = allSelected ? [] : Set(items.map(\.id))
+                        Task { await toggleAll() }
                     }
                     .frame(minHeight: 44)
                 }

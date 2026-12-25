@@ -49,11 +49,22 @@ enum Route: Hashable {
     #if DEBUG
     case diagnostics
     #endif
+
+    var isGame: Bool {
+        switch self {
+        case .pack, .final: return true
+        default: return false
+        }
+    }
 }
 
 @MainActor
 final class Router: ObservableObject {
-    @Published var path: [Route] = []
+    @Published var path: [Route] = [] {
+        didSet { if !path.contains(where: \.isGame) { isGameInProgress = false } }
+    }
+    /// 遊んでいる途中か。途中なら、ウィジェットや通知のリンクで画面を移さない
+    var isGameInProgress = false
 
     func push(_ route: Route) { path.append(route) }
     func popToRoot() { path = [] }
@@ -81,10 +92,12 @@ final class DeepLink: ObservableObject {
     }
 
     /// 途中のパック、決勝戦、整理の確認があれば、そのまま続けてもらう
-    static func canLeave(_ path: [Route]) -> Bool {
-        path.allSatisfy {
+    static func canLeave(_ path: [Route], gameInProgress: Bool) -> Bool {
+        if case .completion = path.last { return true }
+        guard !gameInProgress else { return false }
+        return !path.contains {
             switch $0 {
-            case .album, .calendar, .themes, .taste, .settings, .privacy, .completion: return true
+            case .similar, .grid: return true
             default: return false
             }
         }

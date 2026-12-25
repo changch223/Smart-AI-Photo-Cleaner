@@ -4,7 +4,7 @@
 "widget_again" = "再玩一包？";
 "widget_ready" = "3 组，一分钟玩完";
 "widget_played" = "今天玩过了";
-"widget_days" = "本月 %d 天";
+"widget_days" = "本月玩了 %d 天";
 "widget_album" = "最佳相册";
 "widget_album_description" = "展示本月最佳照片。可在 App 设置中开启照片显示。";
 "widget_album_count" = "%d 张";

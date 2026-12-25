@@ -54,7 +54,14 @@ struct RootView: View {
             .onChange(of: link.pending, initial: true) { _, route in
                 guard let route else { return }
                 link.pending = nil
-                if DeepLink.canLeave(router.path) { router.path = [route] }
+                guard DeepLink.canLeave(router.path, gameInProgress: router.isGameInProgress) else { return }
+                if router.path.isEmpty { router.path = [route]; return }
+                // 終わったパックの上に同じ画面を開いても作り直されないので、いったん閉じる
+                router.popToRoot()
+                Task {
+                    try? await Task.sleep(nanoseconds: 600_000_000)
+                    if router.path.isEmpty { router.path = [route] }
+                }
             }
         @unknown default:
             AccessDeniedView()

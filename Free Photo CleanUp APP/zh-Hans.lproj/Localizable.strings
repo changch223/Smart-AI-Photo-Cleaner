@@ -201,11 +201,11 @@
 "settings_reminder_days" = "将在所选的星期提醒。";
 "settings_game" = "玩法";
 "settings_widget_photo" = "在小组件中显示照片";
-"settings_widget_photo_note" = "在最佳相册小组件中显示本月最佳照片。能看到您主屏幕的人也会看到这张照片。";
+"settings_widget_photo_note" = "在最佳相册小组件中显示最近一次选出的每月最佳照片；尚未选出时，显示相册中最新的照片。能看到您主屏幕的人也会看到这张照片。";
 "usage_section" = "帮助改进 App";
 "usage_toggle" = "发送使用情况";
-"usage_note" = "仅在您开启后发送：照片包的开始、完成与中途退出，组数，与 AI 一致的次数，月度决选的完成情况，以及一个随机编号（关闭后即删除）。绝不会发送照片、拍摄地点、姓名或联系人。";
-"final_title" = "本月最佳照片";
+"usage_note" = "仅在开启期间发送给分析服务 TelemetryDeck：照片包的开始、完成与中途退出（包括组数、与 AI 一致的次数、退出位置），月度决选的完成记录，时间，以及随机编号。每次开启时编号都会更换。绝不会发送照片、拍摄地点、姓名或联系人。";
+"final_title" = "每月最佳照片";
 "final_card" = "选出 %@ 的最佳照片";
 "final_card_sub" = "最佳相册中有 %d 张进入决选";
 "final_decide" = "选出这个月的最佳照片";
@@ -262,3 +262,6 @@
 "theme_sea" = "海洋";
 "theme_sunset" = "晚霞";
 "theme_party" = "庆祝";
+
+/* 5.0 */
+"grid_protected" = "“全选”未包含 %d 张个人收藏或最佳相册中的照片。如有需要，可点按选择。";

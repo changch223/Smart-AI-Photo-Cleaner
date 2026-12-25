@@ -4,7 +4,7 @@
 "widget_again" = "もう1回遊ぶ？";
 "widget_ready" = "3組、1分で遊べます";
 "widget_played" = "今日は遊びました";
-"widget_days" = "今月 %d日";
+"widget_days" = "今月遊んだ日：%d日";
 "widget_album" = "ベストアルバム";
 "widget_album_description" = "今月の1枚を飾ります。写真の表示は、アプリの設定でオンにできます。";
 "widget_album_count" = "%d枚";

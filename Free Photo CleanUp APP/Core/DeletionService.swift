@@ -81,6 +81,7 @@ enum DeletionService {
         ScanEngine.shared.applyDeletion(ids: Set(ids), imageCount: fetched.imageCount)
         CleanupStats.record(count: count, bytes: fetched.bytes)
         Log.delete("outcome=deleted count=\(count) bytes=\(fetched.bytes)")
+        WidgetSync.refresh()   // 消した写真をウィジェットに残さない
         Analytics.log("delete_executed", ["kind": kind, "count": count, "bytes": fetched.bytes])
         return .deleted(count: count, bytes: fetched.bytes)
     }

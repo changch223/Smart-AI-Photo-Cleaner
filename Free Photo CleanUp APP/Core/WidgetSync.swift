@@ -46,6 +46,7 @@ enum WidgetSync {
 
     private static func run() async {
         guard let files = WidgetFiles.shared else { return }
+        if last == nil { last = files.load() }   // 起動直後に写真を読めなくても、前に渡した写真を使い続ける
         let store = GameStore.shared
         await store.refreshMissing()
         let data = store.data

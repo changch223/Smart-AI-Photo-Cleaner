@@ -24,7 +24,7 @@ final class PurchaseManager: ObservableObject {
     private var updatesTask: Task<Void, Never>?
     /// entitlement の再取得は直列化し、購入/更新の結果（より新しい情報）を古い取得結果で上書きしない
     private var refreshTask: Task<Void, Never>?
-    private var stateVersion = 0
+    private var stateVersions: [String: Int] = [:]   // 商品ごと。片方の更新で、もう片方の取得結果を捨てない
 
     private init() {
         isAdFree = UserDefaults.standard.bool(forKey: Self.adFreeKey)
@@ -107,22 +107,24 @@ final class PurchaseManager: ObservableObject {
     }
 
     private func refreshOnce() async {
-        let versionAtStart = stateVersion
+        let versionsAtStart = stateVersions
         var found = Set<String>()
         for await result in Transaction.currentEntitlements {
             if case .verified(let t) = result, t.revocationDate == nil { found.insert(t.productID) }
         }
-        guard versionAtStart == stateVersion else {
-            Log.purchase("entitlement refresh discarded (newer purchase/update result exists)")
-            return
-        }
         for id in [Self.removeAdsProductID, Self.themesProductID] {
+            guard Self.isCurrent(id, versionsAtStart, stateVersions) else {
+                Log.purchase("entitlement refresh discarded for \(id) (newer purchase/update result exists)")
+                continue
+            }
             setOwned(id, found.contains(id), source: "entitlements", authoritative: false)
         }
     }
 
+    nonisolated static func isCurrent(_ id: String, _ start: [String: Int], _ now: [String: Int]) -> Bool { start[id] == now[id] }
+
     private func setOwned(_ id: String, _ value: Bool, source: String, authoritative: Bool) {
-        if authoritative { stateVersion += 1 }
+        if authoritative { stateVersions[id, default: 0] += 1 }
         switch id {
         case Self.removeAdsProductID:
             if isAdFree != value { Log.purchase("adFree \(isAdFree) -> \(value) (\(source))") }

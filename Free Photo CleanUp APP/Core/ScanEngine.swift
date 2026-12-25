@@ -214,6 +214,7 @@ final class ScanEngine: NSObject, ObservableObject, PHPhotoLibraryChangeObserver
         debounceTask = Task { @MainActor [weak self] in
             try? await Task.sleep(nanoseconds: 1_500_000_000)
             guard let self, !Task.isCancelled else { return }
+            WidgetSync.refresh()
             if self.runTask != nil {
                 self.pendingRerun = true
                 Log.scan("library change: scan running, rerun deferred")

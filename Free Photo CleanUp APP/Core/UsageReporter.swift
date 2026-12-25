@@ -28,17 +28,17 @@ final class UsageReporter: @unchecked Sendable {
 
     /// 送る出来事と、その項目
     static let allowed: [String: Set<String>] = [
-        "pack_started": ["rounds", "similar"],
+        "pack_started": ["rounds"],
         "pack_finished": ["rounds", "matches"],
         "pack_left": ["stage", "round"],
-        "final_finished": ["photos"],
+        "final_finished": [],
     ]
 
     private static let optInKey = "UsageReporter.optIn"
     private static let clientKey = "UsageReporter.clientID"
     let config: Config?
     private let defaults: UserDefaults
-    private let sessionID = UUID().uuidString
+    private var sessionID = UUID().uuidString
     private let send: (URLRequest) -> Void
 
     init(config: Config? = Config(appID: Bundle.main.object(forInfoDictionaryKey: "TelemetryDeckAppID") as? String,
@@ -58,7 +58,8 @@ final class UsageReporter: @unchecked Sendable {
         get { isAvailable && defaults.bool(forKey: Self.optInKey) }
         set {
             defaults.set(newValue, forKey: Self.optInKey)
-            // 参加するたびに新しい番号を作り、やめたら消す
+            // 参加するたびに新しい番号を作り、やめたら消す。前後の記録は結び付かない
+            sessionID = UUID().uuidString
             if newValue { defaults.set(UUID().uuidString, forKey: Self.clientKey) } else { defaults.removeObject(forKey: Self.clientKey) }
         }
     }

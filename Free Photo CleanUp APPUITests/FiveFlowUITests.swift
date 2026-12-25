@@ -105,18 +105,19 @@ final class FiveFlowUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 20))
         for _ in 0..<4 where !toggle.exists { app.swipeUp(velocity: .slow) }
         XCTAssertFalse(app.switches["Send usage data"].exists, "送り先が未設定の間は出さない")
-        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+        // 前回のテストが途中で止まり、オンのまま残っていることがある
+        if toggle.value as? String != "1" { toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap() }
         let allow = springboard.buttons.matching(NSPredicate(format: "label IN {'Allow', '許可'}")).firstMatch
         if allow.waitForExistence(timeout: 5) { Thread.sleep(forTimeInterval: 1); allow.tap() }
         let wednesday = app.buttons["Wednesday"]
         XCTAssertTrue(wednesday.waitForExistence(timeout: 10))
-        wednesday.tap()
+        for d in ["Sunday", "Wednesday", "Saturday"] where !app.buttons[d].isSelected { app.buttons[d].tap() }
         XCTAssertTrue(wednesday.isSelected && app.buttons["Sunday"].isSelected)
         shot("reminder")
         for d in ["Wednesday", "Sunday", "Saturday"] { app.buttons[d].tap() }
         app.swipeUp(velocity: .slow)
         XCTAssertTrue(app.staticTexts["With no days selected, you’ll be reminded on the 1st of each month."].waitForExistence(timeout: 5))
-        if !toggle.isHittable { app.swipeDown(velocity: .slow) }
+        app.swipeDown(velocity: .slow)
         toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
         XCTAssertTrue(wednesday.waitForNonExistence(timeout: 5))
     }
@@ -142,5 +143,40 @@ final class FiveFlowUITests: XCTestCase {
         openLink("bestone://album")
         Thread.sleep(forTimeInterval: 2)
         XCTAssertTrue(undo.exists && undo.isEnabled, "途中のパックが続く")
+        // 最後まで遊んだあとの結果画面からは、リンクで新しいパックが始まる
+        let photo = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Choose this photo'")).firstMatch
+        for _ in 0..<40 where !app.staticTexts["Today’s photo taste"].exists {
+            if app.buttons["Next round"].exists { app.buttons["Next round"].tap() }
+            else if app.buttons["See results"].exists { app.buttons["See results"].tap() }
+            else if photo.exists, photo.isEnabled { photo.tap() }
+            Thread.sleep(forTimeInterval: 0.7)
+        }
+        XCTAssertTrue(app.staticTexts["Today’s photo taste"].exists)
+        shot("result")
+        openLink("bestone://pack")
+        XCTAssertTrue(ask.waitForExistence(timeout: 30), "新しいパックが始まる")
+    }
+
+    /// ホーム画面に本物のウィジェットを置く（日本語のシミュレータ用）
+    @MainActor func testPlaceWidgetOnHomeScreen() throws {
+        _ = launch([])
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 2)
+        springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72)).press(forDuration: 2.5)
+        tap(springboard.buttons.matching(NSPredicate(format: "label IN {'編集', 'Edit'}")).firstMatch)
+        tap(springboard.buttons.matching(NSPredicate(format: "label CONTAINS 'ウィジェットを追加' OR label CONTAINS 'Add Widget'")).firstMatch)
+        let search = springboard.searchFields.firstMatch
+        tap(search)
+        search.typeText("スマートAI")
+        Thread.sleep(forTimeInterval: 2)
+        shot("widget_search")
+        tap(springboard.cells.firstMatch)
+        Thread.sleep(forTimeInterval: 2)
+        shot("widget_gallery")
+        tap(springboard.buttons.matching(NSPredicate(format: "label CONTAINS 'ウィジェットを追加' OR label CONTAINS 'Add Widget'")).firstMatch)
+        Thread.sleep(forTimeInterval: 2)
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 3)
+        shot("widget_home")
     }
 }

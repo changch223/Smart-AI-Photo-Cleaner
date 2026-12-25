@@ -201,10 +201,10 @@
 "settings_reminder_days" = "You’ll be reminded on the selected days.";
 "settings_game" = "Game";
 "settings_widget_photo" = "Show photos in widgets";
-"settings_widget_photo_note" = "Shows your photo of the month in the Best Album widget. Anyone who can see your Home Screen can see it.";
+"settings_widget_photo_note" = "Shows your photo of the month in the Best Album widget, or the newest photo in your album until you pick one. Anyone who can see your Home Screen can see it.";
 "usage_section" = "Help improve the app";
 "usage_toggle" = "Send usage data";
-"usage_note" = "Sent only if you turn this on: when packs are started, finished or left, how many rounds, matches with the AI, and finished monthly finals, along with a random ID that is deleted when you turn this off. Photos, locations, names and contacts are never sent.";
+"usage_note" = "Sent to the analytics service TelemetryDeck only while this is on: when you start, finish or leave a pack (with the number of rounds, matches with the AI, and where you left), when you finish a monthly final, the time, and random IDs. The IDs change each time you turn this on. Photos, locations, names and contacts are never sent.";
 "final_title" = "Photo of the Month";
 "final_card" = "Pick the best of %@";
 "final_card_sub" = "%d finalists from your Best Album";
@@ -262,3 +262,6 @@
 "theme_sea" = "Sea";
 "theme_sunset" = "Sunset";
 "theme_party" = "Celebration";
+
+/* 5.0 */
+"grid_protected" = "Left out of Select All: %d favorites or Best Album photos. Tap one to select it.";

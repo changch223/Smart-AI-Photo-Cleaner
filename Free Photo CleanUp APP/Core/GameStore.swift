@@ -94,18 +94,28 @@ final class GameStore: ObservableObject {
     }
 
     private static func load(_ url: URL) -> GameData {
-        guard let raw = try? Data(contentsOf: url) else { return GameData() }
+        guard FileManager.default.fileExists(atPath: url.path) else { return GameData() }
+        guard let raw = try? Data(contentsOf: url) else {
+            keepCopy(of: url)
+            return GameData()
+        }
         do {
             return try JSONDecoder().decode(GameData.self, from: raw)
         } catch {
             // 読めないファイルを上書きして失わないよう、別名で残す
-            let backup = url.deletingPathExtension().appendingPathExtension("unreadable.json")
-            if !FileManager.default.fileExists(atPath: backup.path) {
-                try? FileManager.default.copyItem(at: url, to: backup)
-            }
+            keepCopy(of: url)
             Log.ui("game load failed, kept a copy: \(error.localizedDescription)")
             return GameData()
         }
+    }
+
+    /// 移動なので、中身を読めないファイルでも残せる。前の控えも消さない
+    private static func keepCopy(of url: URL) {
+        var backup = url.deletingPathExtension().appendingPathExtension("unreadable.json")
+        if FileManager.default.fileExists(atPath: backup.path) {
+            backup = url.deletingPathExtension().appendingPathExtension("unreadable-\(Int(Date().timeIntervalSince1970)).json")
+        }
+        try? FileManager.default.moveItem(at: url, to: backup)
     }
 
     func winner(ofMonth key: String) -> String? {

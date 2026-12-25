@@ -51,9 +51,10 @@ struct TasteModel: Codable, Equatable {
         log = try c.decodeIfPresent([Entry].self, forKey: .log) ?? []
     }
 
-    /// 覚えた割合の方が当たらないと分かったら、最初の判定に戻す（記録は続け、良くなればまた使う）
+    /// 覚えた割合で一致が増えなければ、最初の判定に戻す（記録は続け、良くなればまた使う）
     var isPaused: Bool {
-        log.count >= Self.minimumToJudge && log.filter(\.learnedHit).count < log.filter(\.standardHit).count
+        log.count >= Self.minimumToJudge && abs(faceWeight - Self.standard) > 0.001
+            && log.filter(\.learnedHit).count <= log.filter(\.standardHit).count
     }
     var effectiveWeight: Double { isPaused ? Self.standard : faceWeight }
 
