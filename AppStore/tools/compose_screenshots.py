@@ -22,8 +22,10 @@ LOCALE = {"en": "en-US", "ja": "ja", "zh-Hans": "zh-Hans", "zh-Hant": "zh-Hant"}
 SHOTS = [
  ("duel", {"en": "Which one\nis your best shot?", "ja": "どっちがベスト？\n選ぶだけで楽しい", "zh-Hans": "哪一张更好？\n轻点就能选", "zh-Hant": "哪一張更好？\n輕點就能選"}),
  ("reveal", {"en": "Compare your pick\nwith the AI", "ja": "AIの選んだ1枚と\n答え合わせ", "zh-Hans": "看看 AI\n选的是哪一张", "zh-Hant": "看看 AI\n選的是哪一張"}),
- ("result", {"en": "Discover your\nphoto taste", "ja": "あなたの写真の\n好みがわかる", "zh-Hans": "发现你的\n照片喜好", "zh-Hant": "發現你的\n照片喜好"}),
- ("album", {"en": "Your winners become\na Best Album", "ja": "選んだ1枚が\nベストアルバムに", "zh-Hans": "选出的照片\n汇成最佳相册", "zh-Hant": "選出的照片\n集成最佳相簿"}),
+ ("final", {"en": "Pick your photo\nof the month", "ja": "月の1枚を決める\n決勝戦", "zh-Hans": "选出每月\n最佳照片", "zh-Hant": "選出每月\n最佳照片"}),
+ ("calendar", {"en": "A year of\nyour favorites", "ja": "あなたの1年が\nカレンダーに", "zh-Hans": "一年的最爱\n汇成年历", "zh-Hant": "一年的最愛\n匯成年曆"}),
+ ("taste", {"en": "It learns your taste,\nonly on your iPhone", "ja": "AIが好みを覚える\n学習はiPhoneの中だけ", "zh-Hans": "逐渐懂你的喜好\n只在 iPhone 上学习", "zh-Hant": "逐漸懂你的喜好\n只在 iPhone 上學習"}),
+ ("themes", {"en": "Dress up\nyour album", "ja": "アルバムを\n着せ替え", "zh-Hans": "给相册\n换个主题", "zh-Hant": "幫相簿\n換個主題"}),
  ("home", {"en": "Play today’s pack,\nfree up space", "ja": "遊びながら\n写真も片づく", "zh-Hans": "边选边整理\n释放空间", "zh-Hant": "邊選邊整理\n釋放空間"}),
  ("completion", {"en": "Changed your mind?\nRecover within 30 days", "ja": "削除しても30日間は\n元に戻せて安心", "zh-Hans": "删除后 30 天内\n可随时恢复", "zh-Hant": "刪除後 30 天內\n可隨時復原"}),
 ]

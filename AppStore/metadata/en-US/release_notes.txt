@@ -1,8 +1,7 @@
-Tidying your photos is now a game: Which one?
-
-• Today’s Pack: compare similar photos two at a time and pick your favorite
-• See whether the AI chose the same shot
-• Best Album: your winning shots, month by month
-• A result card with your photo taste of the day (your photos aren’t included)
-• Play with photos from this time in past years
-• All existing cleanup tools are still here
+• Widgets for your Home Screen and Lock Screen: start today’s pack with one tap
+• Photo of the Month: a final round for your Best Album
+• Year Calendar: your best photo from every month, ready to save or share
+• Ask a friend: send two photos and let them help you choose
+• The AI learns your taste, entirely on your iPhone
+• Choose the days and time for reminders
+• New album themes
