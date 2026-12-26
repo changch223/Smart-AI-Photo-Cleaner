@@ -70,8 +70,8 @@
 "grid_hint_blurry" = "Toque para selecionar e mantenha pressionado para ampliar. A detecção é aproximada.";
 "grid_hint_screenshots" = "Toque para selecionar e mantenha pressionado para ampliar.";
 "grid_hint_videos" = "Vídeos de 50 MB ou mais. Toque para selecionar e mantenha pressionado para reproduzir.";
-"grid_select_all" = "Todas";
-"grid_deselect_all" = "Nenhuma";
+"grid_select_all" = "Tudo";
+"grid_deselect_all" = "Nada";
 "grid_delete_photos" = "Apagar fotos: %d (%@)";
 "grid_delete_videos" = "Apagar vídeos: %d (%@)";
 "grid_a11y_preview" = "Ampliar";
@@ -259,7 +259,7 @@
 "theme_sea" = "Mar";
 "theme_sunset" = "Pôr do sol";
 "theme_party" = "Festa";
-"grid_protected" = "Fora de “Todas”: %d (favoritas ou do álbum “Melhores fotos”). Toque em uma para selecioná-la.";
+"grid_protected" = "Fora de “Tudo”: %d (favoritas ou do álbum “Melhores fotos”). Toque em uma para selecioná-la.";
 "share_try" = "Com qual você ficaria?";
 "ask_link" = "Adicionar link do app";
 "settings_voice" = "Sua opinião";
