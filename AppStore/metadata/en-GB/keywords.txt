@@ -1,1 +1,1 @@
-declutter,remover,gallery,sort,organise,compare,blur,free,memory,tidy,library,clean,calendar,clear
+duplicate,storage,cleanup,screenshot,blurry,organiser,swipe,camera,roll,album,gallery,space,picker
