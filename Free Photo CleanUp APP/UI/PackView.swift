@@ -52,7 +52,7 @@ struct PackView: View {
                 switch session.stage {
                 case .duel: duelPage(session)
                 case .reveal: revealPage(session)
-                case .result: resultPage(session)
+                case .result: resultPage(session).asksForReview(.pack)
                 }
             } else {
                 emptyPage
@@ -240,7 +240,7 @@ struct PackView: View {
     private func contender(_ id: String, label: String?, ready: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             DuelPhoto(id: id) { ok in
-                if ok { loaded.insert(id); failed.remove(id) } else { failed.insert(id) }
+                if ok { loaded.insert(id); failed.remove(id) } else { failed.insert(id); ReviewPrompt.noteTrouble() }
             }
                 .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .overlay {
@@ -374,7 +374,8 @@ struct PackView: View {
                 .modifier(ThemedCard(theme: .current(stored: storedTheme, owned: PurchaseManager.shared.ownsThemes)))
 
                 if let shareImage {
-                    ShareLink(item: shareImage, preview: SharePreview(L("share_title", type.title), image: shareImage)) {
+                    ShareLink(item: shareImage, message: Text(verbatim: AppLink.message(L("share_title", type.title), .result)),
+                              preview: SharePreview(L("share_title", type.title), image: shareImage)) {
                         Label(L("result_share"), systemImage: "square.and.arrow.up")
                     }
                     .buttonStyle(PrimaryButtonStyle())
@@ -396,6 +397,10 @@ struct PackView: View {
                 if candidates > 0 {
                     ResultCard(icon: "tray", tint: .caution, title: L("result_candidates", candidates),
                                subtitle: L("result_candidates_sub")) { showCandidates = true }
+                }
+
+                if !failed.isEmpty {
+                    Link(L("settings_help"), destination: AppLink.support).font(.subheadline).frame(minHeight: 44)
                 }
 
                 Button(L("result_again")) { packToken += 1 }
@@ -659,7 +664,7 @@ struct ShareCard: View {
                 .lineLimit(1).minimumScaleFactor(0.6)
             Text(type.detail).font(.system(size: 15)).fixedSize(horizontal: false, vertical: true)
             ResultNumbers(results: results)
-            Text(verbatim: Self.appName).font(.system(size: 14, weight: .semibold)).opacity(0.85)
+            ShareFooter(source: .result)
         }
         .padding(6)
         .modifier(ThemedCard(theme: theme, radius: 0))

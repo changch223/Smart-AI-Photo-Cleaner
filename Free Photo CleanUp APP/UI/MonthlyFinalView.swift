@@ -17,6 +17,9 @@ struct MonthlyFinalView: View {
     @State private var game: Tournament?
     @State private var settled = Set<String>()
     @State private var zoom: String?
+    @State private var shareImage: Image?
+    @State private var shareFailed = false
+    @AppStorage(CardTheme.storageKey) private var storedTheme = ""   // 柄を変えたら描き直す
 
     var body: some View {
         ZStack {
@@ -143,7 +146,10 @@ struct MonthlyFinalView: View {
             withAnimation(.snappy(duration: 0.25)) { game?.choose(id, from: pair) }
             finishIfNeeded()
         } label: {
-            DuelPhoto(id: id) { _ in settled.insert(id) }
+            DuelPhoto(id: id) { ok in
+                settled.insert(id)
+                if !ok { ReviewPrompt.noteTrouble() }
+            }
                 .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
@@ -174,8 +180,22 @@ struct MonthlyFinalView: View {
                     .font(.subheadline)
                     .foregroundStyle(Color.secondary)
                     .multilineTextAlignment(.center)
-                Button(L("calendar_open")) { router.path = [.album, .calendar] }
+                if let shareImage {
+                    ShareLink(item: shareImage,
+                              message: Text(verbatim: AppLink.message(L("final_winner", DayKey.monthTitle(month)), .winner)),
+                              preview: SharePreview(L("final_winner", DayKey.monthTitle(month)), image: shareImage)) {
+                        Label(L("calendar_share"), systemImage: "square.and.arrow.up")
+                    }
                     .buttonStyle(PrimaryButtonStyle())
+                    Text(L("calendar_share_note")).font(.footnote).foregroundStyle(Color.secondary)
+                } else if shareFailed {
+                    Text(L("pack_photo_failed")).font(.footnote).foregroundStyle(Color.secondary)
+                } else {
+                    ProgressView().frame(minHeight: 50)
+                    Text(L("calendar_share_note")).font(.footnote).hidden()   // 出たときに下のボタンがずれないように
+                }
+                Button(L("calendar_open")) { router.path = [.album, .calendar] }
+                    .buttonStyle(GhostButtonStyle())
                 Button(L("final_again")) {
                     settled = []
                     game = nil
@@ -188,6 +208,19 @@ struct MonthlyFinalView: View {
             }
             .padding(16)
         }
+        .task(id: id + storedTheme) {
+            shareImage = nil
+            shareFailed = false
+            let photo = await SharePhotos.load([id], side: 1000)[id]
+            guard !Task.isCancelled else { return }
+            guard let photo else {
+                shareFailed = true
+                ReviewPrompt.noteTrouble()
+                return
+            }
+            shareImage = SharePhotos.render(WinnerCard(month: month, photo: photo, theme: .current), scale: 3)
+        }
+        .asksForReview(.final)
     }
 
     private var emptyPage: some View {

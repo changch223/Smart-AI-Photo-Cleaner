@@ -107,7 +107,6 @@
 "settings_about" = "About";
 "settings_privacy" = "Privacy";
 "settings_privacy_policy" = "Privacy Policy";
-"settings_contact" = "Support & Contact";
 "settings_version" = "Version";
 "privacy_device_title" = "Analyzed on your device";
 "privacy_device_body" = "All analysis of your photos, including finding similar and blurry ones, happens entirely on this iPhone.";
@@ -265,3 +264,10 @@
 
 /* 5.0 */
 "grid_protected" = "Left out of Select All: %d favorites or Best Album photos. Tap one to select it.";
+
+// 5.1
+"share_try" = "Which would you pick?";
+"ask_link" = "Add app link";
+"settings_voice" = "Your feedback";
+"settings_review" = "Write a review";
+"settings_help" = "Get help or suggest an idea";

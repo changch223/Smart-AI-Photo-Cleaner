@@ -107,7 +107,6 @@
 "settings_about" = "關於此 App";
 "settings_privacy" = "隱私";
 "settings_privacy_policy" = "隱私權政策";
-"settings_contact" = "支援與聯絡";
 "settings_version" = "版本";
 "privacy_device_title" = "僅在裝置上分析";
 "privacy_device_body" = "所有照片分析（包括尋找相似和模糊照片）都完全在這部 iPhone 上進行。";
@@ -265,3 +264,10 @@
 
 /* 5.0 */
 "grid_protected" = "「全選」未包含 %d 張喜好項目或最佳相簿中的照片。如有需要，可點一下選取。";
+
+// 5.1
+"share_try" = "你也來選選看？";
+"ask_link" = "附上 App 連結";
+"settings_voice" = "意見回饋";
+"settings_review" = "撰寫評論";
+"settings_help" = "遇到問題或提建議";

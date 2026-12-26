@@ -107,7 +107,6 @@
 "settings_about" = "このアプリについて";
 "settings_privacy" = "プライバシー";
 "settings_privacy_policy" = "プライバシーポリシー";
-"settings_contact" = "サポート・お問い合わせ";
 "settings_version" = "バージョン";
 "privacy_device_title" = "端末の中だけで解析";
 "privacy_device_body" = "写真の解析（似ている写真・ぼやけた写真の判定）は、すべてこの iPhone の中で行われます。";
@@ -265,3 +264,10 @@
 
 /* 5.0 */
 "grid_protected" = "お気に入りとベストアルバムの写真 %d 枚は、「すべて選択」から外しています。必要ならタップで選べます。";
+
+// 5.1
+"share_try" = "あなたも選んでみる？";
+"ask_link" = "アプリのリンクを付ける";
+"settings_voice" = "ご意見";
+"settings_review" = "レビューを書く";
+"settings_help" = "困ったとき・要望";

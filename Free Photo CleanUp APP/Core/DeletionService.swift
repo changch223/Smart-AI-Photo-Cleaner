@@ -74,6 +74,7 @@ enum DeletionService {
                 return .cancelled
             }
             Log.delete("outcome=failed code=\(ns.code) \(ns.localizedDescription)")
+            ReviewPrompt.noteTrouble()
             Analytics.log("delete_failed", ["kind": kind, "error": ns.localizedDescription])
             return .failed(ns.localizedDescription)
         }

@@ -58,7 +58,10 @@ final class PurchaseManager: ObservableObject {
             let result = try await product.purchase()
             switch result {
             case .success(let verification):
-                guard case .verified(let transaction) = verification else { return false }
+                guard case .verified(let transaction) = verification else {
+                    ReviewPrompt.noteTrouble()
+                    return false
+                }
                 if transaction.revocationDate == nil {
                     setOwned(transaction.productID, true, source: "purchase", authoritative: true)
                 }
@@ -76,6 +79,7 @@ final class PurchaseManager: ObservableObject {
             }
         } catch {
             Log.purchase("purchase failed: \(error.localizedDescription)")
+            ReviewPrompt.noteTrouble()
             return false
         }
     }

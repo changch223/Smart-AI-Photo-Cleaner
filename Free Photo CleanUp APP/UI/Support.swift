@@ -272,34 +272,3 @@ final class AssetMeta: ObservableObject {
         return h > 0 ? String(format: "%d:%02d:%02d", h, m, s) : String(format: "%d:%02d", m, s)
     }
 }
-
-// MARK: - レビュー依頼
-
-enum ReviewPrompt {
-    private static let lastPromptKey = "LastReviewPromptDateKey"
-
-    static func canAskAgain(minDays: Int = 180) -> Bool {
-        guard let last = UserDefaults.standard.object(forKey: lastPromptKey) as? Date else { return true }
-        let days = Calendar.current.dateComponents([.day], from: last, to: Date()).day ?? 0
-        return days >= minDays
-    }
-
-    #if DEBUG
-    /// 診断用: 依頼の記録を消す
-    static func resetRecord() {
-        UserDefaults.standard.removeObject(forKey: lastPromptKey)
-        Log.ui("review prompt record reset")
-    }
-    #endif
-
-    /// 記録は要求時点で行う（システムが表示しなくても頻繁な要求を避ける）
-    @MainActor
-    static func requestIfAppropriate() {
-        guard canAskAgain(minDays: 180), !Log.storeShots else { return }
-        if let scene = UIApplication.shared.connectedScenes
-            .first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene {
-            SKStoreReviewController.requestReview(in: scene)
-            UserDefaults.standard.set(Date(), forKey: lastPromptKey)
-        }
-    }
-}

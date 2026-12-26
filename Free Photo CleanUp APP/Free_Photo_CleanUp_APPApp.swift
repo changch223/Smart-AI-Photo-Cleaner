@@ -34,6 +34,7 @@ struct Free_Photo_CleanUp_APPApp: App {
     init() {
         LibraryIndexStore.removeLegacyFilesOnce()
         CleanupStats.registerLaunch()
+        ReviewPrompt.noteLaunch(launchCount: CleanupStats.launchCount)
         Log.ui("launch #\(CleanupStats.launchCount)")
         _ = PurchaseManager.shared
         Task { await PurchaseManager.shared.loadProduct() }

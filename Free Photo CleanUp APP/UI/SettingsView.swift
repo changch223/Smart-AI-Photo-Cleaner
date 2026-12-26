@@ -29,6 +29,7 @@ struct SettingsView: View {
             accessSection
             statsSection
             scanSection
+            voiceSection
             aboutSection
             #if DEBUG
             debugSection
@@ -202,14 +203,18 @@ struct SettingsView: View {
     }
     #endif
 
+    private var voiceSection: some View {
+        Section(L("settings_voice")) {
+            Link(L("settings_review"), destination: AppLink.review)
+            Link(L("settings_help"), destination: AppLink.support)
+        }
+    }
+
     private var aboutSection: some View {
         Section(L("settings_about")) {
             NavigationLink(value: Route.privacy) { Text(L("settings_privacy")) }
             if let url = URL(string: "https://changch223.github.io/Smart-AI-Photo-Cleaner/privacy.html") {
                 Link(L("settings_privacy_policy"), destination: url)
-            }
-            if let url = URL(string: "https://changch223.github.io/Smart-AI-Photo-Cleaner/") {
-                Link(L("settings_contact"), destination: url)
             }
             LabeledContent(L("settings_version"), value: versionString)
         }

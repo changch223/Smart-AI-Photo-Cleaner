@@ -64,6 +64,8 @@ struct CompletionView: View {
                 }
 
                 Button(L("done_home")) {
+                    // 星をお願いした直後に、全画面の広告を続けて出さない
+                    guard !ReviewPrompt.askedJustNow else { router.popToRoot(); return }
                     InterstitialAdManager.shared.showAfterCleanupIfEligible(
                         from: UIApplication.shared.topMostVisibleViewController()
                     ) { router.popToRoot() }
@@ -81,11 +83,7 @@ struct CompletionView: View {
             Analytics.log("completion_shown", ["kind": kind.rawValue, "count": count])
             withAnimation(.spring(response: 0.6, dampingFraction: 0.7)) { appeared = true }
         }
-        .task {
-            try? await Task.sleep(nanoseconds: 1_200_000_000)
-            guard !Task.isCancelled else { return }
-            ReviewPrompt.requestIfAppropriate()
-        }
+        .asksForReview(count > 0 ? .cleanup : nil, after: 1.2)
     }
 }
 

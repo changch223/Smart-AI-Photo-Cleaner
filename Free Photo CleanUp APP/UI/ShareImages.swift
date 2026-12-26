@@ -25,12 +25,59 @@ enum SharePhotos {
     }
 }
 
+/// 共有画像の下の段。アプリ名と、ストアが開く QR コード
+struct ShareFooter: View {
+    let source: AppLink.Source
+    var showsLink = true
+
+    var body: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(verbatim: ShareCard.appName).font(.system(size: 14, weight: .bold))
+                if showsLink { Text(L("share_try")).font(.system(size: 13, weight: .medium)) }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            if showsLink, let qr = AppLink.qr(AppLink.store(source)) {
+                Image(uiImage: qr)
+                    .interpolation(.none)
+                    .resizable()
+                    .frame(width: 74, height: 74)
+                    .padding(8)
+                    .background(Color.white, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            }
+        }
+    }
+}
+
+// MARK: - 月の 1 枚
+
+struct WinnerCard: View {
+    let month: String
+    let photo: UIImage
+    let theme: CardTheme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(L("final_winner", DayKey.monthTitle(month))).font(.system(size: 28, weight: .bold, design: .rounded))
+            Color.black.opacity(0.15)
+                .frame(width: 324, height: 324)
+                .overlay { Image(uiImage: photo).resizable().scaledToFit() }
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            ShareFooter(source: .winner)
+        }
+        .modifier(ThemedCard(theme: theme, radius: 0))
+        .frame(width: 360)
+    }
+}
+
 // MARK: - 友だちに聞く
 
 struct AskCard: View {
     let a: UIImage
     let b: UIImage
     let theme: CardTheme
+    var showsLink = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -40,7 +87,7 @@ struct AskCard: View {
                 option(b, "B")
             }
             Text(L("ask_reply")).font(.system(size: 17, weight: .medium))
-            Text(verbatim: ShareCard.appName).font(.system(size: 13, weight: .semibold)).opacity(0.85)
+            ShareFooter(source: .ask, showsLink: showsLink)
         }
         .modifier(ThemedCard(theme: theme, radius: 0))
         .frame(width: 360)
@@ -60,8 +107,12 @@ struct AskCard: View {
 struct AskFriendView: View {
     let ids: [String]
     @Environment(\.dismiss) private var dismiss
+    @AppStorage("AskFriend.showsLink") private var showsLink = true
+    @State private var photos: [UIImage] = []
     @State private var image: Image?
     @State private var failed = false
+
+    private var caption: String { "\(L("ask_question")) \(L("ask_reply"))" }
 
     var body: some View {
         NavigationStack {
@@ -76,7 +127,15 @@ struct AskFriendView: View {
                             .font(.subheadline)
                             .foregroundStyle(Color.secondary)
                             .fixedSize(horizontal: false, vertical: true)
-                        ShareLink(item: image, preview: SharePreview(L("ask_question"), image: image)) {
+                        Toggle(L("ask_link"), isOn: $showsLink)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 8)
+                            .cardSurface(padding: 0)
+                            .frame(maxWidth: 460)
+                            .onChange(of: showsLink) { draw() }
+                        ShareLink(item: image,
+                                  message: Text(verbatim: showsLink ? AppLink.message(caption, .ask) : caption),
+                                  preview: SharePreview(L("ask_question"), image: image)) {
                             Label(L("ask_send"), systemImage: "square.and.arrow.up")
                         }
                         .buttonStyle(PrimaryButtonStyle())
@@ -97,13 +156,19 @@ struct AskFriendView: View {
             }
         }
         .task {
-            let photos = await SharePhotos.load(ids, side: 700)
+            guard photos.isEmpty else { return }
+            let loaded = await SharePhotos.load(ids, side: 700)
             guard !Task.isCancelled else { return }
-            if ids.count == 2, let a = photos[ids[0]], let b = photos[ids[1]] {
-                image = SharePhotos.render(AskCard(a: a, b: b, theme: .current), scale: 3)
-            }
+            photos = ids.compactMap { loaded[$0] }
+            draw()
             failed = image == nil
+            if failed { ReviewPrompt.noteTrouble() }
         }
+    }
+
+    private func draw() {
+        guard photos.count == 2 else { return }
+        image = SharePhotos.render(AskCard(a: photos[0], b: photos[1], theme: .current, showsLink: showsLink), scale: 3)
     }
 }
 
@@ -133,7 +198,7 @@ struct CalendarCard: View {
                     }
                 }
             }
-            Text(verbatim: ShareCard.appName).font(.system(size: 13, weight: .semibold)).opacity(0.85)
+            ShareFooter(source: .calendar)
         }
         .modifier(ThemedCard(theme: theme, radius: 0))
         .frame(width: 400)
@@ -182,7 +247,9 @@ struct YearCalendarView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 if !winners.isEmpty {
                     if let image {
-                        ShareLink(item: image, preview: SharePreview(L("calendar_heading", String(year)), image: image)) {
+                        ShareLink(item: image,
+                                  message: Text(verbatim: AppLink.message(L("calendar_heading", String(year)), .calendar)),
+                                  preview: SharePreview(L("calendar_heading", String(year)), image: image)) {
                             Label(L("calendar_share"), systemImage: "square.and.arrow.up")
                         }
                         .buttonStyle(PrimaryButtonStyle())

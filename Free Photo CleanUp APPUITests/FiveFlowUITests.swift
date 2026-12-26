@@ -63,15 +63,24 @@ final class FiveFlowUITests: XCTestCase {
             Thread.sleep(forTimeInterval: 0.6)
         }
         XCTAssertEqual(matches, 7)
-        shot("final_winner")
-        app.buttons["See the calendar"].tap()
         let share = app.buttons["Share or save image"]
+        XCTAssertTrue(share.waitForExistence(timeout: 20))
+        shot("final_winner")
+        share.tap()
+        let save = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Save Image'")).firstMatch
+        XCTAssertTrue(save.waitForExistence(timeout: 20))
+        shot("winner_share")
+        save.tap()
+        XCTAssertTrue(save.waitForNonExistence(timeout: 20))
+        let calendar = app.buttons["See the calendar"]
+        wait(for: [expectation(for: NSPredicate(format: "isHittable == YES"), evaluatedWith: calendar)], timeout: 10)
+        calendar.tap()
+        XCTAssertTrue(app.navigationBars["Year Calendar"].waitForExistence(timeout: 10))
         XCTAssertTrue(share.waitForExistence(timeout: 20))
         XCTAssertTrue(app.staticTexts["1 of 12 months done. You can pick for past months any time."].exists)
         shot("calendar")
         if !share.isHittable { app.swipeUp() }
         share.tap()
-        let save = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Save Image'")).firstMatch
         XCTAssertTrue(save.waitForExistence(timeout: 20))
         shot("calendar_share")
         save.tap()
@@ -128,6 +137,55 @@ final class FiveFlowUITests: XCTestCase {
         XCTAssertTrue(wednesday.waitForNonExistence(timeout: 5))
     }
 
+    /// 星のお願いは、うれしい場面で 1 回だけ。頼んだ直後に広告は出さない
+    @MainActor func testReviewRequest() throws {
+        let app = XCUIApplication()
+        func open(_ extra: [String]) {
+            app.launchArguments = ["-AppleLanguages", "(en)"] + extra
+            app.launch()
+        }
+        launch([]).terminate()   // 初回の案内と写真の許可
+        let later = NSPredicate(format: "label == 'Not Now'")
+        func prompt(_ seconds: TimeInterval) -> XCUIElement? {
+            let end = Date().addingTimeInterval(seconds)
+            while Date() < end {
+                for a in [app, springboard] {
+                    let b = a.buttons.matching(later).firstMatch
+                    if b.exists { return b }
+                }
+                Thread.sleep(forTimeInterval: 0.5)
+            }
+            return nil
+        }
+        open(["-uiRoute", "completion", "-reviewSoon", "YES"])
+        XCTAssertTrue(app.buttons["Back to Home"].waitForExistence(timeout: 20))
+        let button = prompt(12)
+        shot("review_prompt")
+        try XCTUnwrap(button).tap()
+        Thread.sleep(forTimeInterval: 1.5)
+        app.buttons["Back to Home"].tap()
+        XCTAssertTrue(app.buttons["Best Album"].waitForExistence(timeout: 5), "広告をはさまずに戻る")
+        // 同じバージョンでは、もう頼まない
+        open(["-uiRoute", "completion"])
+        XCTAssertTrue(app.buttons["Back to Home"].waitForExistence(timeout: 20))
+        XCTAssertNil(prompt(6))
+        // 月の 1 枚が決まったとき
+        open(["-seedAlbum", "YES", "-uiRoute", "final", "-reviewSoon", "YES"])
+        tap(app.buttons["Start with 8 photos"])
+        let photos = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Choose this photo'"))
+        for _ in 0..<60 where !app.buttons["Pick again"].exists {
+            if photos.firstMatch.exists, photos.firstMatch.isEnabled { photos.firstMatch.tap() }
+            Thread.sleep(forTimeInterval: 0.6)
+        }
+        let second = prompt(15)
+        shot("review_final")
+        try XCTUnwrap(second).tap()
+        open(["-uiRoute", "settings"])
+        for _ in 0..<6 where !app.buttons["Write a review"].isHittable { app.swipeUp() }
+        XCTAssertTrue(app.buttons["Get help or suggest an idea"].exists)
+        shot("settings_voice")
+    }
+
     /// 対戦中に友だちに聞く。リンクで開いても、途中のパックは消えない
     @MainActor func testAskFriendAndLinks() throws {
         let app = launch([])
@@ -141,6 +199,12 @@ final class FiveFlowUITests: XCTestCase {
         ask.tap()
         XCTAssertTrue(app.buttons["Choose who to ask"].waitForExistence(timeout: 20))
         shot("ask")
+        let link = app.switches["Add app link"]
+        XCTAssertEqual(link.value as? String, "1", "はじめはリンク付き")
+        link.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+        XCTAssertTrue(NSPredicate(format: "value == '0'").evaluate(with: link) || link.value as? String == "0")
+        shot("ask_nolink")
+        link.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
         app.navigationBars["Ask a friend"].buttons["Close"].tap()
         XCTAssertTrue(app.buttons["Choose who to ask"].waitForNonExistence(timeout: 5))
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Choose this photo'")).firstMatch.tap()
