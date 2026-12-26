@@ -1,3 +1,4 @@
 • Share your Photo of the Month as an image as soon as you pick it
 • Shared images now include a QR code and link, so friends can find the app. You can turn this off for “Ask a friend”
 • Settings: new shortcuts to write a review, get help or suggest an idea
+• Now available in Spanish, Portuguese, Korean, German and French

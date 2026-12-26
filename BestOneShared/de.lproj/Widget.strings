@@ -1,0 +1,12 @@
+/* Widget.strings (de) */
+"widget_pack" = "Foto-Duell";
+"widget_pack_description" = "Starte das heutige Duell mit einem Tipp.";
+"widget_question" = "Welches ist besser?";
+"widget_again" = "Noch ein Duell?";
+"widget_ready" = "3 kurze Runden";
+"widget_played" = "Heute gespielt";
+"widget_days" = "Tage diesen Monat: %d";
+"widget_album" = "Beste Fotos";
+"widget_album_description" = "Dein Foto des Monats. Schalte Fotos in den Einstellungen der App ein.";
+"widget_album_count" = "Fotos: %d";
+"widget_month_photo" = "%@";

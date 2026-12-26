@@ -18,16 +18,18 @@ FONTS = {
     "zh-Hans": lambda s: find(PF, "PingFang SC", "Semibold", s),
     "zh-Hant": lambda s: find(PF, "PingFang TC", "Semibold", s),
 }
-LOCALE = {"en": "en-US", "ja": "ja", "zh-Hans": "zh-Hans", "zh-Hant": "zh-Hant"}
+for _l in ("es", "pt-BR", "de", "fr"): FONTS[_l] = FONTS["en"]
+FONTS["ko"] = lambda s: find("/System/Library/Fonts/AppleSDGothicNeo.ttc", "Apple SD Gothic Neo", "Bold", s)
+LOCALE = {"es": "es-MX", "pt-BR": "pt-BR", "ko": "ko", "de": "de-DE", "fr": "fr-FR", "en": "en-US", "ja": "ja", "zh-Hans": "zh-Hans", "zh-Hant": "zh-Hant"}
 SHOTS = [   # 検索結果に出る最初の 3 枚で「何ができるか、安心か」を伝える
- ("duel", {"en": "Two similar photos?\nKeep the best one", "ja": "似た写真を比べて\nベストの1枚を残す", "zh-Hans": "相似照片两两对比\n留下最好的一张", "zh-Hant": "相似照片兩兩對比\n留下最好的一張"}),
- ("home", {"en": "Clean up photos,\nfree up space", "ja": "写真をまとめて整理\n容量も空けられる", "zh-Hans": "整理相册\n释放手机空间", "zh-Hant": "整理相簿\n釋放手機空間"}),
- ("completion", {"en": "Changed your mind?\nRecover within 30 days", "ja": "削除しても30日間は\n元に戻せて安心", "zh-Hans": "删除后 30 天内\n可随时恢复", "zh-Hant": "刪除後 30 天內\n可隨時復原"}),
- ("reveal", {"en": "Compare your pick\nwith the AI", "ja": "AIのおすすめと\n答え合わせ", "zh-Hans": "看看 AI\n推荐哪一张", "zh-Hant": "看看 AI\n推薦哪一張"}),
- ("final", {"en": "Pick your photo\nof the month", "ja": "月の1枚を決める\n決勝戦", "zh-Hans": "选出每月\n最佳照片", "zh-Hant": "選出每月\n最佳照片"}),
- ("calendar", {"en": "A year of\nyour favorites", "ja": "あなたの1年が\nカレンダーに", "zh-Hans": "一年的最爱\n汇成年历", "zh-Hant": "一年的最愛\n匯成年曆"}),
- ("taste", {"en": "It learns your taste,\nonly on your iPhone", "ja": "AIが好みを覚える\n学習はiPhoneの中だけ", "zh-Hans": "逐渐懂你的喜好\n只在 iPhone 上学习", "zh-Hant": "逐漸懂你的喜好\n只在 iPhone 上學習"}),
- ("themes", {"en": "Dress up\nyour album", "ja": "アルバムを\n着せ替え", "zh-Hans": "给相册\n换个主题", "zh-Hant": "幫相簿\n換個主題"}),
+ ("duel", {"en": "Two similar photos?\nKeep the best one", "ja": "似た写真を比べて\nベストの1枚を残す", "zh-Hans": "相似照片两两对比\n留下最好的一张", "zh-Hant": "相似照片兩兩對比\n留下最好的一張", "es": "¿Dos fotos similares?\nQuédate con la mejor", "pt-BR": "Duas fotos parecidas?\nFique com a melhor", "ko": "비슷한 사진 두 장,\n더 좋은 한 장만", "de": "Zwei ähnliche Fotos?\nBehalte das beste", "fr": "Deux photos similaires ?\nGardez la meilleure"}),
+ ("home", {"en": "Clean up photos,\nfree up space", "ja": "写真をまとめて整理\n容量も空けられる", "zh-Hans": "整理相册\n释放手机空间", "zh-Hant": "整理相簿\n釋放手機空間", "es": "Limpia tus fotos,\nlibera espacio", "pt-BR": "Limpe suas fotos,\nlibere espaço", "ko": "사진을 정리하고\n저장 공간 확보", "de": "Fotos aufräumen,\nPlatz schaffen", "fr": "Triez vos photos,\nlibérez de l’espace"}),
+ ("completion", {"en": "Changed your mind?\nRecover within 30 days", "ja": "削除しても30日間は\n元に戻せて安心", "zh-Hans": "删除后 30 天内\n可随时恢复", "zh-Hant": "刪除後 30 天內\n可隨時復原", "es": "¿Cambiaste de idea?\nRecupéralas en 30 días", "pt-BR": "Mudou de ideia?\nRecupere em até 30 dias", "ko": "삭제해도 30일 동안\n복구할 수 있어요", "de": "Doch behalten?\n30 Tage wiederherstellbar", "fr": "Un regret ? Récupérez-les\npendant 30 jours"}),
+ ("reveal", {"en": "Compare your pick\nwith the AI", "ja": "AIのおすすめと\n答え合わせ", "zh-Hans": "看看 AI\n推荐哪一张", "zh-Hant": "看看 AI\n推薦哪一張", "es": "Compara tu elección\ncon la de la IA", "pt-BR": "Compare sua escolha\ncom a da IA", "ko": "AI의 추천과\n비교해 보세요", "de": "Vergleiche deine Wahl\nmit der KI", "fr": "Comparez votre choix\navec l’IA"}),
+ ("final", {"en": "Pick your photo\nof the month", "ja": "月の1枚を決める\n決勝戦", "zh-Hans": "选出每月\n最佳照片", "zh-Hant": "選出每月\n最佳照片", "es": "Elige tu foto\ndel mes", "pt-BR": "Escolha sua foto\ndo mês", "ko": "이달의 사진을\n골라보세요", "de": "Wähle dein Foto\ndes Monats", "fr": "Choisissez votre\nphoto du mois"}),
+ ("calendar", {"en": "A year of\nyour favorites", "ja": "あなたの1年が\nカレンダーに", "zh-Hans": "一年的最爱\n汇成年历", "zh-Hant": "一年的最愛\n匯成年曆", "es": "Un año de\ntus favoritas", "pt-BR": "Um ano das\nsuas favoritas", "ko": "좋아하는 사진으로\n채우는 한 해", "de": "Ein Jahr voller\nLieblingsfotos", "fr": "Une année de\nphotos préférées"}),
+ ("taste", {"en": "It learns your taste,\nonly on your iPhone", "ja": "AIが好みを覚える\n学習はiPhoneの中だけ", "zh-Hans": "逐渐懂你的喜好\n只在 iPhone 上学习", "zh-Hant": "逐漸懂你的喜好\n只在 iPhone 上學習", "es": "Aprende tu gusto,\nsolo en tu iPhone", "pt-BR": "Aprende seu gosto,\nsó no seu iPhone", "ko": "내 취향을 배워요,\niPhone 안에서만", "de": "Lernt deinen Geschmack,\nnur auf deinem iPhone", "fr": "Elle apprend vos goûts,\nsur votre iPhone"}),
+ ("themes", {"en": "Dress up\nyour album", "ja": "アルバムを\n着せ替え", "zh-Hans": "给相册\n换个主题", "zh-Hant": "幫相簿\n換個主題", "es": "Dale estilo\na tu álbum", "pt-BR": "Dê um estilo\nao seu álbum", "ko": "앨범을\n꾸며보세요", "de": "Gib deinem Album\neinen neuen Look", "fr": "Personnalisez\nvotre album"}),
 ]
 def background():
     top, bot = (8, 127, 112), (5, 84, 75)
@@ -36,6 +38,7 @@ def background():
         t = y / (H - 1); g.putpixel((0, y), tuple(int(a + (b - a) * t) for a, b in zip(top, bot)))
     return g.resize((W, H))
 for lang, mk in FONTS.items():
+    if sys.argv[3:] and lang not in sys.argv[3:]: continue
     os.makedirs(f"{OUT}/{LOCALE[lang]}", exist_ok=True)
     for n, (name, caps) in enumerate(SHOTS, 1):
         canvas = background(); d = ImageDraw.Draw(canvas)

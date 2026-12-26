@@ -1,0 +1,20 @@
+Version 5.3 is a small update. Compared with 5.0, it adds a share button for the Photo of the Month, a QR code and App Store link on shared images, and two links in Settings (write a review, get help). It also adds five languages (Spanish, Brazilian Portuguese, Korean, German, French) and an app open ad (see Ads). Ratings are requested only with Apple's standard StoreKit prompt, never in exchange for anything. No account or login is required.
+
+How to test:
+1. Launch the app. The first screen has a small sample with two cat illustrations (optional). Tap Continue and allow photo access (Full Access is recommended).
+2. On the Home screen, tap the large "Which one?" card. Two photos are shown side by side or stacked; tap the one you prefer, or "Keep both" / "Neither". A pack has up to 3 rounds. After each round the app shows whether its on-device suggestion matches your pick.
+3. On the result screen you can share a result card (it contains only an illustration and numbers, never the user's photos), open Best Album, or review the photos that were not chosen. Nothing is deleted unless the user opens "To review", taps Delete, and confirms the standard iOS dialog. Deleted items go to "Recently Deleted" in the Photos app.
+4. Widgets: add "Today's Pack" or "Best Album" from the widget gallery. A photo appears in the Best Album widget only if the user turns on "Show photos in widgets" in Settings.
+5. Best Album > Year Calendar: pick a Photo of the Month for a month that has photos in the album. This never deletes photos.
+6. The existing tools (Similar photos, Blurry photos, Screenshots, Large videos) are below on the Home screen.
+
+Notes:
+- All photo analysis runs on the device (Vision / Core ML). No generative AI is used. No photos are uploaded and the app has no backend server.
+- The test device needs some photos in its library. Rounds use similar photos first, then photos from the same time in past years, then photos from the last 60 days.
+- Points are only a play record. They have no monetary value, cannot be bought, and do not unlock anything.
+- In-app purchase: Settings (gear icon on Home) > Remove Ads. Product ID: CHIA.FreePhotoCleanUp.removeads (non-consumable). "Restore Purchase" is on the same screen.
+- In-app purchase: Settings > Album themes. Product ID: CHIA.FreePhotoCleanUp.themes (non-consumable). It unlocks three visual themes and does not remove ads.
+- Shared images: the QR code opens this app's own App Store page. The link contains only the type of image, nothing about the user or the photos.
+- Ask a friend: opens the iOS share sheet with an image of the two photos. It is sent only if the user chooses a recipient.
+- Ads: Google AdMob. A banner on the Home screen and at most one interstitial per session after a cleanup is completed. An app open ad may appear when the user returns to the Home screen of the app after 30 seconds or more in the background, at most once every 4 hours, and never on the first launch or when opened from a widget or notification. No ads during photo picking or review. The app does not use the IDFA and does not show the tracking permission prompt.
+- Optional reminders are local notifications. Permission is requested only when the user turns it on in Settings.

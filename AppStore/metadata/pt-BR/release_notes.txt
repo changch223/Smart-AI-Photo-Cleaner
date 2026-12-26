@@ -1,0 +1,4 @@
+• O app agora está disponível em português
+• Compartilhe sua foto do mês como imagem assim que escolher
+• As imagens compartilhadas incluem um código QR e um link do app. Você pode desativar isso em “Pergunte a alguém”
+• Em Ajustes: atalhos para escrever uma avaliação, pedir ajuda ou sugerir uma ideia

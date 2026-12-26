@@ -115,6 +115,8 @@ final class FiveFlowUITests: XCTestCase {
         save.tap()
         XCTAssertTrue(save.waitForNonExistence(timeout: 20))
         let calendar = app.buttons["See the calendar"]
+        Thread.sleep(forTimeInterval: 1)
+        if !calendar.isHittable { app.swipeUp() }   // 小さい画面では下に隠れている
         wait(for: [expectation(for: NSPredicate(format: "isHittable == YES"), evaluatedWith: calendar)], timeout: 10)
         calendar.tap()
         XCTAssertTrue(app.navigationBars["Year Calendar"].waitForExistence(timeout: 10))

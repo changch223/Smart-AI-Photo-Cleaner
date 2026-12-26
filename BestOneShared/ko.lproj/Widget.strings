@@ -1,0 +1,12 @@
+/* Widget.strings (ko) */
+"widget_pack" = "오늘의 팩";
+"widget_pack_description" = "탭 한 번으로 오늘의 팩을 시작하세요.";
+"widget_question" = "어떤 사진이 좋아요?";
+"widget_again" = "한 번 더 할까요?";
+"widget_ready" = "가볍게 3라운드";
+"widget_played" = "오늘 플레이함";
+"widget_days" = "이번 달 %d일 플레이";
+"widget_album" = "베스트 앨범";
+"widget_album_description" = "이달의 사진을 보여 줍니다. 앱 설정에서 사진 표시를 켜세요.";
+"widget_album_count" = "사진 %d장";
+"widget_month_photo" = "%@의 베스트";

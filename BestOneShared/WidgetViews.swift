@@ -85,6 +85,7 @@ struct PhotoWidgetContent: View {
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(Color.white)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
                         .background(Color.black.opacity(0.55), in: Capsule())
@@ -99,7 +100,7 @@ struct PhotoWidgetContent: View {
                     Text(WL("widget_album_count", snapshot.albumCount)).font(.footnote)
                 }
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .minimumScaleFactor(0.7)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .foregroundStyle(Color.white)

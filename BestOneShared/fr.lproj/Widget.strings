@@ -1,0 +1,12 @@
+/* Widget.strings (fr) */
+"widget_pack" = "Le pack du jour";
+"widget_pack_description" = "Lancez le pack du jour en un geste.";
+"widget_question" = "Laquelle préférez-vous ?";
+"widget_again" = "On rejoue ?";
+"widget_ready" = "3 manches rapides";
+"widget_played" = "Joué aujourd’hui";
+"widget_days" = "Jours ce mois-ci : %d";
+"widget_album" = "Meilleures photos";
+"widget_album_description" = "Votre photo du mois. Activez les photos dans les réglages de l’app.";
+"widget_album_count" = "Photos : %d";
+"widget_month_photo" = "%@";

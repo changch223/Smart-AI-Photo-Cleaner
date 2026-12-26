@@ -1,0 +1,4 @@
+• Die App gibt es jetzt auf Deutsch
+• Teile dein Foto des Monats als Bild, sobald du es gewählt hast
+• Geteilte Bilder enthalten einen QR-Code und einen Link zur App. Bei „Freunde fragen“ kannst du das ausschalten
+• Einstellungen: neue Links, um eine Rezension zu schreiben, Hilfe zu erhalten oder eine Idee vorzuschlagen
