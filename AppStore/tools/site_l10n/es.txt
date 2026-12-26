@@ -1,0 +1,49 @@
+Soporte
+Contacto
+Puedes enviarnos preguntas, errores y sugerencias. Abre una incidencia en nuestra página de soporte (GitHub Issues) y te responderemos allí. Para publicar necesitas una cuenta gratuita de GitHub.
+Contactar con soporte
+¿Puedo recuperar una foto que eliminé?
+Sí. Las fotos y los videos que eliminas con la app pasan a “Eliminados” en la app Fotos y permanecen allí 30 días. Abre Fotos → Álbumes → Eliminados, selecciona el elemento y toca Recuperar.
+El espacio no aumentó después de eliminar
+Los elementos de “Eliminados” siguen ocupando espacio. Para liberarlo de inmediato, elimínalos también en Fotos → Álbumes → Eliminados.
+¿Mis fotos se suben a algún sitio?
+No. Todo el análisis se hace en tu iPhone. Tus fotos nunca se suben y no necesitas una cuenta.
+La búsqueda tarda mucho
+La primera vez se revisa toda la fototeca, así que puede tardar si tienes muchas fotos. Mantén la app abierta mientras tanto. Después solo se revisan las fotos nuevas y es mucho más rápido.
+La app solo ve algunas de mis fotos
+Es posible que hayas elegido un acceso limitado. En la configuración del iPhone, abre Apps → Limpiar Fotos → Fotos y elige el acceso total.
+Una foto nítida aparece como borrosa
+La detección es aproximada. Las fotos con el fondo muy desenfocado o con motivos muy suaves pueden aparecer por error. No se elimina nada hasta que lo seleccionas y lo confirmas.
+¿Cómo quito los anuncios o restauro mi compra?
+Abre los ajustes de la app (icono de engranaje) → Quitar anuncios. Si ya lo compraste, toca “Restaurar compra” en la misma pantalla.
+¿Cómo desactivo los recordatorios?
+Abre los ajustes de la app y desactiva el recordatorio.
+=== privacy ===
+Política de privacidad
+Esta política explica cómo la app para iOS Smart AI Photo Cleaner, que en el iPhone aparece como “Limpiar Fotos” (“la app”), trata la información.
+Tus fotos y videos se quedan en tu dispositivo
+La app lee tu fototeca solo después de que des permiso, para encontrar fotos similares, fotos borrosas, capturas de pantalla y videos grandes.
+Todo el análisis se hace en tu iPhone. Tus fotos, tus videos y los resultados del análisis nunca se suben ni a nosotros ni a nadie más.
+La app no requiere cuenta ni registro, y no tenemos ningún servidor que reciba tus datos.
+Información guardada en tu dispositivo
+La app guarda en tu dispositivo los resultados de la búsqueda (datos numéricos de análisis e identificadores de los elementos, no copias de tus fotos), tus ajustes, los totales de limpieza, la lista de fotos de tu álbum Mejores fotos y lo que la app ha aprendido sobre tus preferencias. Si activas las fotos en los widgets, también se guarda en tu dispositivo una copia pequeña de una foto para el widget, que se borra cuando desactivas esta opción. Estos datos se borran al eliminar la app.
+Eliminación de fotos
+No se elimina nada sin tu confirmación. Los elementos eliminados pasan a “Eliminados” en la app Fotos, donde puedes recuperarlos durante 30 días.
+Publicidad
+La app muestra anuncios de Google AdMob. Para mostrar y medir los anuncios, Google puede recopilar información como tu dirección IP (que puede indicar tu ubicación aproximada), identificadores del dispositivo, interacciones con los anuncios y datos de diagnóstico y rendimiento. El contenido de tus fotos nunca se usa para publicidad ni se comparte con Google.
+La app no pide permiso para rastrearte en apps y sitios web de otras empresas, por lo que el identificador de publicidad (IDFA) no se proporciona a los socios publicitarios. Consulta [cómo usa Google la información de las apps que utilizan sus servicios] y la [Política de Privacidad de Google].
+Compras
+Apple procesa las compras opcionales “Quitar anuncios” y temas del álbum. No recibimos tus datos de pago.
+Notificaciones
+Si activas los recordatorios, se programan en tu dispositivo. No se usa ningún servidor de notificaciones push.
+Tus opciones de privacidad
+Acceso a las fotos: configuración del iPhone → Apps → Limpiar Fotos → Fotos (total, limitado o ninguno).
+Anuncios: compra “Quitar anuncios” en los ajustes de la app para dejar de verlos. También puedes gestionar la personalización en la [configuración de anuncios de Google].
+Recordatorios: desactívalos en los ajustes de la app o en la configuración del iPhone → Notificaciones.
+Datos guardados: elimina la app para borrar todos los datos que guardó en tu dispositivo.
+Menores
+La app no está dirigida a menores de 13 años y no recopilamos de forma intencionada información personal de menores.
+Cambios
+Si esta política cambia, publicaremos la versión actualizada en esta página con una nueva fecha de entrada en vigor.
+Contacto
+Si tienes preguntas sobre esta política, [contacta con soporte].

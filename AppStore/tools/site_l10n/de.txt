@@ -1,0 +1,49 @@
+Support
+Kontakt
+Fragen, Fehlermeldungen und Vorschläge sind willkommen. Erstelle einen Beitrag auf unserer Support-Seite (GitHub Issues), wir antworten dort. Zum Schreiben brauchst du ein kostenloses GitHub-Konto.
+Support kontaktieren
+Kann ich ein gelöschtes Foto zurückholen?
+Ja. Mit der App gelöschte Fotos und Videos landen in der App „Fotos“ in „Zuletzt gelöscht“ und bleiben dort 30 Tage. Öffne Fotos → Alben → Zuletzt gelöscht, wähle das Objekt aus und tippe auf „Wiederherstellen“.
+Nach dem Löschen ist nicht mehr Speicher frei
+Objekte in „Zuletzt gelöscht“ belegen weiterhin Speicherplatz. Um ihn sofort freizugeben, lösche sie auch unter Fotos → Alben → Zuletzt gelöscht.
+Werden meine Fotos irgendwohin hochgeladen?
+Nein. Die gesamte Analyse läuft auf deinem iPhone. Deine Fotos werden nie hochgeladen und du brauchst kein Konto.
+Die Prüfung dauert lange
+Beim ersten Mal wird deine ganze Mediathek geprüft. Bei vielen Fotos dauert das eine Weile. Lass die App dabei geöffnet. Danach werden nur neue Fotos geprüft, das geht viel schneller.
+Die App sieht nur einige meiner Fotos
+Vielleicht hast du nur eingeschränkten Zugriff erlaubt. Öffne die iOS-Einstellungen → Apps → Foto-Cleaner → Fotos und wähle den vollen Zugriff.
+Ein scharfes Foto wird als unscharf angezeigt
+Die Erkennung ist nur ein Anhaltspunkt. Fotos mit stark unscharfem Hintergrund oder sehr weichen Motiven können versehentlich erscheinen. Gelöscht wird erst, wenn du etwas auswählst und bestätigst.
+Wie entferne ich die Werbung oder stelle meinen Kauf wieder her?
+Öffne die Einstellungen der App (Zahnradsymbol) → Werbung entfernen. Wenn du das schon gekauft hast, tippe auf derselben Seite auf „Kauf wiederherstellen“.
+Wie schalte ich Erinnerungen aus?
+Öffne die Einstellungen der App und schalte die Erinnerung aus.
+=== privacy ===
+Datenschutzerklärung
+Diese Erklärung beschreibt, wie die iOS-App Smart AI Photo Cleaner, auf dem iPhone „Foto-Cleaner“ genannt („die App“), mit Informationen umgeht.
+Deine Fotos und Videos bleiben auf deinem Gerät
+Die App liest deine Fotomediathek erst, wenn du es erlaubst, um ähnliche Fotos, unscharfe Fotos, Bildschirmfotos und große Videos zu finden.
+Die gesamte Analyse läuft auf deinem iPhone. Deine Fotos, Videos und die Analyseergebnisse werden nie zu uns oder zu anderen hochgeladen.
+Die App braucht kein Konto und keine Anmeldung, und wir betreiben keinen Server, der deine Daten empfängt.
+Auf deinem Gerät gespeicherte Informationen
+Die App speichert auf deinem Gerät die Prüfergebnisse (numerische Analysedaten und Objektkennungen, keine Kopien deiner Fotos), deine Einstellungen, die Summen beim Aufräumen, die Liste der Fotos im Album „Beste Fotos“ und was die App über deine Vorlieben gelernt hat. Wenn du Fotos in Widgets einschaltest, wird für das Widget zusätzlich eine kleine Kopie eines Fotos auf deinem Gerät gespeichert und beim Ausschalten entfernt. Diese Daten werden entfernt, wenn du die App löschst.
+Löschen von Fotos
+Ohne deine Bestätigung wird nichts gelöscht. Gelöschte Objekte landen in der App „Fotos“ in „Zuletzt gelöscht“, wo du sie 30 Tage lang wiederherstellen kannst.
+Werbung
+Die App zeigt Werbung von Google AdMob. Um Werbung auszuliefern und zu messen, kann Google Informationen erfassen, etwa deine IP-Adresse (die auf deinen ungefähren Standort hinweisen kann), Gerätekennungen, Interaktionen mit Anzeigen sowie Diagnose- und Leistungsdaten. Die Inhalte deiner Fotos werden nie für Werbung verwendet oder an Google weitergegeben.
+Die App fragt nicht nach der Erlaubnis, dich in Apps und auf Websites anderer Unternehmen zu tracken. Die Werbe-ID (IDFA) wird daher nicht an Werbepartner weitergegeben. Siehe [wie Google Informationen aus Apps verwendet, die seine Dienste nutzen] und die [Datenschutzerklärung von Google].
+Käufe
+Die optionalen Käufe „Werbung entfernen“ und Album-Designs werden von Apple abgewickelt. Wir erhalten deine Zahlungsdaten nicht.
+Mitteilungen
+Wenn du Erinnerungen einschaltest, werden sie auf deinem Gerät geplant. Es wird kein Server für Push-Mitteilungen verwendet.
+Deine Auswahlmöglichkeiten
+Fotozugriff: iOS-Einstellungen → Apps → Foto-Cleaner → Fotos (voller, eingeschränkter oder kein Zugriff).
+Werbung: Kaufe „Werbung entfernen“ in den Einstellungen der App, um keine Werbung mehr zu sehen. Die Personalisierung kannst du auch in den [Google-Einstellungen für Werbung] verwalten.
+Erinnerungen: Schalte sie in den Einstellungen der App oder unter iOS-Einstellungen → Mitteilungen aus.
+Gespeicherte Daten: Lösche die App, um alle auf deinem Gerät gespeicherten Daten zu entfernen.
+Kinder
+Die App richtet sich nicht an Kinder unter 13 Jahren, und wir erfassen nicht wissentlich personenbezogene Daten von Kindern.
+Änderungen
+Wenn sich diese Erklärung ändert, wird die neue Fassung mit einem neuen Gültigkeitsdatum auf dieser Seite veröffentlicht.
+Kontakt
+Fragen zu dieser Erklärung? [Support kontaktieren].
