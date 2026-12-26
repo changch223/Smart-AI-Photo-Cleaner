@@ -145,7 +145,7 @@ final class FiveFlowUITests: XCTestCase {
             app.launch()
         }
         launch([]).terminate()   // 初回の案内と写真の許可
-        let later = NSPredicate(format: "label == 'Not Now'")
+        let later = NSPredicate(format: "label IN {'Not Now', '今はしない'}")
         func prompt(_ seconds: TimeInterval) -> XCUIElement? {
             let end = Date().addingTimeInterval(seconds)
             while Date() < end {
@@ -157,12 +157,21 @@ final class FiveFlowUITests: XCTestCase {
             }
             return nil
         }
+        func dismiss(_ found: XCUIElement?) throws {
+            let b = try XCTUnwrap(found)
+            for _ in 0..<5 where b.exists {
+                Thread.sleep(forTimeInterval: 1.5)   // 表示アニメーション中のタップは無視される
+                if b.exists { b.tap() }
+                _ = b.waitForNonExistence(timeout: 3)
+            }
+            XCTAssertFalse(b.exists)
+            Thread.sleep(forTimeInterval: 1)
+        }
         open(["-uiRoute", "completion", "-reviewSoon", "YES"])
         XCTAssertTrue(app.buttons["Back to Home"].waitForExistence(timeout: 20))
         let button = prompt(12)
         shot("review_prompt")
-        try XCTUnwrap(button).tap()
-        Thread.sleep(forTimeInterval: 1.5)
+        try dismiss(button)
         app.buttons["Back to Home"].tap()
         XCTAssertTrue(app.buttons["Best Album"].waitForExistence(timeout: 5), "広告をはさまずに戻る")
         // 同じバージョンでは、もう頼まない
@@ -179,7 +188,7 @@ final class FiveFlowUITests: XCTestCase {
         }
         let second = prompt(15)
         shot("review_final")
-        try XCTUnwrap(second).tap()
+        try dismiss(second)
         open(["-uiRoute", "settings"])
         for _ in 0..<6 where !app.buttons["Write a review"].isHittable { app.swipeUp() }
         XCTAssertTrue(app.buttons["Get help or suggest an idea"].exists)

@@ -16,5 +16,5 @@ Notes:
 - In-app purchase: Settings > Album themes. Product ID: CHIA.FreePhotoCleanUp.themes (non-consumable). It unlocks three visual themes and does not remove ads.
 - Shared images: the QR code opens this app's own App Store page. The link contains only the type of image, nothing about the user or the photos.
 - Ask a friend: opens the iOS share sheet with an image of the two photos. It is sent only if the user chooses a recipient.
-- Ads: Google AdMob. A banner on the Home screen and at most one interstitial per session after a cleanup is completed. No ads during photo picking or review. The app does not use the IDFA and does not show the tracking permission prompt.
+- Ads: Google AdMob. A banner on the Home screen and at most one interstitial per session after a cleanup is completed. An app open ad may appear when the user returns after 30 seconds or more in the background, at most once every 4 hours. The app does not use the IDFA and does not show the tracking permission prompt.
 - Optional reminders are local notifications. Permission is requested only when the user turns it on in Settings.
