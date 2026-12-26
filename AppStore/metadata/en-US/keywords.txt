@@ -1,1 +1,1 @@
-duplicate,similar,blurry,screenshot,video,storage,cleanup,delete,organize,album,memories,game
+duplicate,storage,cleanup,picker,shot,screenshot,blurry,organizer,swipe,camera,roll,album,space
