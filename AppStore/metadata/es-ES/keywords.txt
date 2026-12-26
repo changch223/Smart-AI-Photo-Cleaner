@@ -1,1 +1,1 @@
-borrar,eliminar,duplicadas,repetidas,borrosas,capturas,pantalla,vídeos,galería,móvil,ordenar,álbum
+limpiar,eliminar,duplicadas,repetidas,borrosas,capturas,pantalla,vídeos,galería,móvil,ordenar,álbum
