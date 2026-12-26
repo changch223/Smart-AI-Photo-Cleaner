@@ -47,16 +47,17 @@ final class FiveFlowUITests: XCTestCase {
     }
 
     /// ホームに戻ったときだけ、アプリ起動広告（テスト用）が出る。写真を選んでいる途中には出ない。
-    /// 引数で前回の表示時刻を消しているので、4 時間の間隔には影響されない
+    /// 引数で前回の広告と星のお願いの時刻を消しているので、間隔の決まりには影響されない
     @MainActor func testAppOpenAd() throws {
         func leaveAndReturn(_ app: XCUIApplication, by back: (() -> Void)? = nil) {
             Thread.sleep(forTimeInterval: 8)   // 広告の読み込み
             XCUIDevice.shared.press(.home)
-            Thread.sleep(forTimeInterval: 33)
+            Thread.sleep(forTimeInterval: 45)   // 30 秒以上。背景に移るのが遅れることがある
             if let back { back() } else { app.activate() }
             Thread.sleep(forTimeInterval: 5)
         }
-        let args = ["-storeShots", "NO", "-CleanupStats.launchCount", "5", "-AppOpenAdManager.lastShownAt", "none"]
+        let args = ["-storeShots", "NO", "-CleanupStats.launchCount", "5", "-AppOpenAdManager.lastShownAt", "none",
+                    "-LastReviewPromptDateKey", "none", "-InterstitialAdManager.lastShownAt", "none"]
         var app = launch(args)
         let play = app.navigationBars.buttons["Settings"]
         XCTAssertTrue(play.waitForExistence(timeout: 30))
@@ -64,9 +65,8 @@ final class FiveFlowUITests: XCTestCase {
         shot("ad_home")
         XCTAssertFalse(play.exists && play.isHittable, "ホームに広告が出ていない")
         // 閉じたら、待ち受け画面が残らずホームに戻る
-        let close = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'Continue to app' OR label CONTAINS[c] 'close'")).firstMatch
-        XCTAssertTrue(close.waitForExistence(timeout: 10))
-        close.tap()
+        // 「Continue to app」は部品として見つからないことがあるので、見えている位置を押す
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.095)).tap()
         Thread.sleep(forTimeInterval: 3)
         shot("ad_closed")
         XCTAssertTrue(play.isHittable, "広告を閉じてもホームに戻らない")
