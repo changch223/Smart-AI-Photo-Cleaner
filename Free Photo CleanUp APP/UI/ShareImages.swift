@@ -210,8 +210,10 @@ struct YearCalendarView: View {
     @EnvironmentObject private var router: Router
     @State private var year = Calendar(identifier: .gregorian).component(.year, from: Date())
     @State private var image: Image?
+    @State private var failed = false
+    @State private var attempt = 0
 
-    private struct Key: Equatable { let year: Int; let winners: [Int: String] }
+    private struct Key: Equatable { let year: Int; let winners: [Int: String]; let attempt: Int }
 
     private var years: [Int] { store.data.album.map { Calendar(identifier: .gregorian).component(.year, from: $0.chosenAt) } }
     private var thisYear: Int { Calendar(identifier: .gregorian).component(.year, from: Date()) }
@@ -253,6 +255,9 @@ struct YearCalendarView: View {
                             Label(L("calendar_share"), systemImage: "square.and.arrow.up")
                         }
                         .buttonStyle(PrimaryButtonStyle())
+                    } else if failed {
+                        Text(L("pack_photo_failed")).font(.footnote).foregroundStyle(Color.secondary)
+                        Button(L("try_again")) { attempt += 1 }.buttonStyle(GhostButtonStyle())
                     } else {
                         ProgressView().frame(minHeight: 50)
                     }
@@ -264,12 +269,20 @@ struct YearCalendarView: View {
         .background(Color.appBackground)
         .navigationTitle(L("calendar_title"))
         .navigationBarTitleDisplayMode(.inline)
-        .task(id: Key(year: year, winners: winners)) {
+        .task(id: Key(year: year, winners: winners, attempt: attempt)) {
             image = nil
+            failed = false
             guard !winners.isEmpty else { return }
             let loaded = await SharePhotos.load(Array(winners.values), side: 360)
             guard !Task.isCancelled else { return }
+            // 決めた月が空白のままの画像は、共有させない
+            guard winners.values.allSatisfy({ loaded[$0] != nil }) else {
+                failed = true
+                ReviewPrompt.noteTrouble()
+                return
+            }
             image = SharePhotos.render(CalendarCard(year: year, photos: winners.compactMapValues { loaded[$0] }, theme: .current), scale: 3)
+            failed = image == nil
         }
     }
 

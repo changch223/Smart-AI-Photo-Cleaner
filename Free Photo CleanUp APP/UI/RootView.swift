@@ -11,6 +11,7 @@ struct RootView: View {
     @EnvironmentObject private var engine: ScanEngine
     @StateObject private var router = Router()
     @ObservedObject private var link = DeepLink.shared
+    @ObservedObject private var openAd = AppOpenAdManager.shared
 
     #if DEBUG
     @State private var debugSwipe: DebugSwipeInput?
@@ -21,8 +22,12 @@ struct RootView: View {
         ZStack {
             Color.appBackground.ignoresSafeArea()
             content
+            if openAd.isCovering { AppOpenCover() }
         }
         .environmentObject(router)
+        .onChange(of: access.canRead && router.path.isEmpty, initial: true) { _, onHome in
+            AppOpenAdManager.isHomeOnTop = onHome
+        }
         .onChange(of: access.canRead, initial: true) { _, canRead in
             if canRead { engine.start() }
         }

@@ -89,9 +89,9 @@ enum ReviewPrompt {
 }
 
 extension View {
-    /// うれしい場面が画面に出て、少し落ち着いてから頼む。先に進んだら頼まない
+    /// うれしい場面が画面に出て、少し落ち着いてから頼む。先に進んだら頼まない。moment が nil の間は待つ
     func asksForReview(_ moment: ReviewTiming.Moment?, after seconds: Double = 2) -> some View {
-        task {
+        task(id: moment) {
             try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
             guard !Task.isCancelled, let moment else { return }
             ReviewPrompt.ask(moment)

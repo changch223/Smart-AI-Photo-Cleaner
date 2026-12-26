@@ -219,8 +219,9 @@ struct MonthlyFinalView: View {
                 return
             }
             shareImage = SharePhotos.render(WinnerCard(month: month, photo: photo, theme: .current), scale: 3)
+            shareFailed = shareImage == nil
         }
-        .asksForReview(.final)
+        .asksForReview(shareImage == nil ? nil : .final)   // 写真を読み込めたことを確かめてから
     }
 
     private var emptyPage: some View {

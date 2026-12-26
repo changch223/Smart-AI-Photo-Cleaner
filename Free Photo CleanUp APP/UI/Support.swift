@@ -87,7 +87,7 @@ final class DeepLink: ObservableObject {
     }
 
     func open(_ route: Route) {
-        AppOpenAdManager.skipNext = UIApplication.shared.applicationState != .active
+        AppOpenAdManager.shared.handleLinkOpened()
         pending = route
     }
 

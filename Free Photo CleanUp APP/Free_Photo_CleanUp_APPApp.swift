@@ -55,6 +55,8 @@ struct Free_Photo_CleanUp_APPApp: App {
             case .background:
                 Log.ui("scene background")
                 AppOpenAdManager.shared.handleDidEnterBackground()
+            case .inactive:
+                AppOpenAdManager.shared.handleWillReturn()
             case .active:
                 Log.ui("scene active")
                 AppOpenAdManager.shared.handleDidBecomeActive()

@@ -46,6 +46,48 @@ final class FiveFlowUITests: XCTestCase {
         e.tap()
     }
 
+    /// ホームに戻ったときだけ、アプリ起動広告（テスト用）が出る。写真を選んでいる途中には出ない。
+    /// 引数で前回の表示時刻を消しているので、4 時間の間隔には影響されない
+    @MainActor func testAppOpenAd() throws {
+        func leaveAndReturn(_ app: XCUIApplication, by back: (() -> Void)? = nil) {
+            Thread.sleep(forTimeInterval: 8)   // 広告の読み込み
+            XCUIDevice.shared.press(.home)
+            Thread.sleep(forTimeInterval: 33)
+            if let back { back() } else { app.activate() }
+            Thread.sleep(forTimeInterval: 5)
+        }
+        let args = ["-storeShots", "NO", "-CleanupStats.launchCount", "5", "-AppOpenAdManager.lastShownAt", "none"]
+        var app = launch(args)
+        let play = app.navigationBars.buttons["Settings"]
+        XCTAssertTrue(play.waitForExistence(timeout: 30))
+        leaveAndReturn(app)
+        shot("ad_home")
+        XCTAssertFalse(play.exists && play.isHittable, "ホームに広告が出ていない")
+        // 閉じたら、待ち受け画面が残らずホームに戻る
+        let close = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'Continue to app' OR label CONTAINS[c] 'close'")).firstMatch
+        XCTAssertTrue(close.waitForExistence(timeout: 10))
+        close.tap()
+        Thread.sleep(forTimeInterval: 3)
+        shot("ad_closed")
+        XCTAssertTrue(play.isHittable, "広告を閉じてもホームに戻らない")
+        app.terminate()
+
+        app = launch(args)
+        XCTAssertTrue(app.navigationBars.buttons["Settings"].waitForExistence(timeout: 30))
+        leaveAndReturn(app) { self.openLink("bestone://album") }
+        shot("ad_link")
+        XCTAssertTrue(app.navigationBars["Best Album"].exists)
+        XCTAssertTrue(app.navigationBars["Best Album"].buttons.firstMatch.isHittable, "リンクから開いたのに広告が出た")
+        app.terminate()
+
+        app = launch(args + ["-uiRoute", "pack"])
+        let photo = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Choose this photo'")).firstMatch
+        XCTAssertTrue(photo.waitForExistence(timeout: 60))
+        leaveAndReturn(app)
+        shot("ad_pack")
+        XCTAssertTrue(photo.isHittable, "選んでいる途中に広告が出た")
+    }
+
     /// 決勝戦（9 枚以上から選ぶ）→ 今月の 1 枚 → カレンダー → 画像の保存
     @MainActor func testMonthlyFinalAndCalendar() throws {
         let app = launch(["-seedAlbum", "YES", "-uiRoute", "final"])

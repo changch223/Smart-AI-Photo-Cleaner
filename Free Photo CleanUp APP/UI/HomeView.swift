@@ -12,6 +12,7 @@ struct HomeView: View {
     @EnvironmentObject private var purchase: PurchaseManager
     @EnvironmentObject private var router: Router
     @EnvironmentObject private var game: GameStore
+    @ObservedObject private var openAd = AppOpenAdManager.shared
 
     private static let bannerHeight: CGFloat = portraitAnchoredAdaptiveBanner(width: UIScreen.main.bounds.width).size.height
 
@@ -70,7 +71,7 @@ struct HomeView: View {
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !purchase.isAdFree, !Log.storeShots {
+            if !purchase.isAdFree, !Log.storeShots, !openAd.isCovering {
                 BannerAdView(adUnitID: "ca-app-pub-9275380963550837/9201898058")
                     .frame(width: UIScreen.main.bounds.width, height: Self.bannerHeight)
                     .clipped()

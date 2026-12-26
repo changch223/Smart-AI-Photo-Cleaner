@@ -81,6 +81,7 @@ final class InterstitialAdManager: NSObject, FullScreenContentDelegate {
 
         Log.ads("interstitial shown")
         lastShownAt = Date()
+        UserDefaults.standard.set(lastShownAt, forKey: Self.lastShownKey)
         self.ad = nil
         pendingCompletion = completion
         ad.present(from: vc)
@@ -141,12 +142,16 @@ extension UIApplication {
 // MARK: - 清理完成後的插頁廣告（每個 session 最多一次、去廣告者不顯示）
 extension InterstitialAdManager {
     private static var shownThisSession = false
+    private static let lastShownKey = "InterstitialAdManager.lastShownAt"
+    /// アプリを終了しても残る記録（アプリ起動広告と続けて出さないため）
+    static var lastShownDate: Date? { UserDefaults.standard.object(forKey: lastShownKey) as? Date }
 
     #if DEBUG
     /// 診断用: 間隔制限（クールダウン / セッション 1 回）をリセット
     func resetThrottle() {
         lastShownAt = .distantPast
         Self.shownThisSession = false
+        UserDefaults.standard.removeObject(forKey: Self.lastShownKey)
         Log.ads("interstitial throttle reset")
     }
     #endif
@@ -156,6 +161,13 @@ extension InterstitialAdManager {
     func showAfterCleanupIfEligible(from vc: UIViewController?, completion: @escaping () -> Void) {
         guard !PurchaseManager.shared.isAdFree, !Self.shownThisSession else {
             Log.ads("interstitial skipped: \(PurchaseManager.shared.isAdFree ? "ad-free" : "already shown this session")")
+            completion()
+            return
+        }
+        // アプリ起動広告を見たばかりなら、続けて出さない
+        if let last = AppOpenAdManager.lastShown,
+           (0..<AppOpenRule.minGapToOtherAd).contains(Date().timeIntervalSince(last)) {
+            Log.ads("interstitial skipped: app-open shown less than 10 min ago")
             completion()
             return
         }
