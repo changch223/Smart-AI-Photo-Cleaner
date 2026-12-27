@@ -1,0 +1,49 @@
+Suporte
+Contato
+Perguntas, relatos de erros e sugestões são bem-vindos. Abra uma issue na nossa página de suporte (GitHub Issues) e responderemos por lá. Para publicar, é preciso ter uma conta gratuita do GitHub.
+Falar com o suporte
+Posso recuperar uma foto que apaguei?
+Sim. As fotos e os vídeos apagados com o app vão para “Apagados” no app Fotos e ficam lá por 30 dias. Abra Fotos → Álbuns → Apagados, selecione o item e toque em Recuperar.
+O espaço não aumentou depois de apagar
+Os itens em “Apagados” ainda ocupam espaço. Para liberar o espaço na hora, apague-os também em Fotos → Álbuns → Apagados.
+Minhas fotos são enviadas para algum lugar?
+Não. Toda a análise é feita no seu iPhone. Suas fotos nunca são enviadas a servidores, e não é preciso ter conta.
+A verificação demora muito
+Na primeira vez, toda a fototeca é verificada, o que pode demorar se você tiver muitas fotos. Mantenha o app aberto enquanto isso. Depois, só as fotos novas são verificadas, e é bem mais rápido.
+O app só vê algumas das minhas fotos
+Talvez você tenha escolhido o acesso limitado. Abra Ajustes do iPhone → Apps → Limpar Fotos → Fotos e escolha o acesso total.
+Uma foto nítida apareceu como desfocada
+A detecção é aproximada. Fotos com fundo muito desfocado ou com motivos muito suaves podem aparecer por engano. Nada é apagado até você selecionar e confirmar.
+Como removo os anúncios ou restauro minha compra?
+Abra os ajustes do app (ícone de engrenagem) → Remover anúncios. Se você já comprou, toque em “Restaurar compra” na mesma tela.
+Como desativo os lembretes?
+Abra os ajustes do app e desative o lembrete.
+=== privacy ===
+Política de Privacidade
+Esta política explica como o app para iOS Smart AI Photo Cleaner, que aparece no iPhone como “Limpar Fotos” (“o app”), trata as informações.
+Suas fotos e seus vídeos ficam no seu aparelho
+O app só lê sua fototeca depois que você dá permissão, para encontrar fotos parecidas, fotos desfocadas, capturas de tela e vídeos grandes.
+Toda a análise é feita no seu iPhone. Suas fotos, seus vídeos e os resultados da análise nunca são enviados para nós nem para terceiros.
+O app não exige conta nem cadastro, e não mantemos nenhum servidor que receba seus dados.
+Informações guardadas no seu aparelho
+O app guarda no seu aparelho os resultados da verificação (dados numéricos de análise e identificadores dos itens, não cópias das suas fotos), seus ajustes, os totais de limpeza, a lista de fotos do álbum Melhores fotos e o que o app aprendeu sobre suas preferências. Se você ativar as fotos nos widgets, uma cópia pequena de uma foto também fica no aparelho para o widget e é removida quando você desativa a opção. Esses dados são removidos quando você apaga o app.
+Como as fotos são apagadas
+Nada é apagado sem a sua confirmação. Os itens apagados vão para “Apagados” no app Fotos, onde você pode recuperá-los por 30 dias.
+Publicidade
+O app mostra anúncios do Google AdMob. Para exibir e medir os anúncios, o Google pode coletar informações como seu endereço IP (que pode indicar sua localização aproximada), identificadores do aparelho, interações com anúncios e dados de diagnóstico e desempenho. O conteúdo das suas fotos nunca é usado para publicidade nem compartilhado com o Google.
+O app não pede permissão para rastrear você em apps e sites de outras empresas, por isso o identificador de publicidade (IDFA) não é fornecido aos parceiros de anúncios. Veja [como o Google usa informações de apps que utilizam seus serviços] e a [Política de Privacidade do Google].
+Compras
+As compras opcionais “Remover anúncios” e temas do álbum são processadas pela Apple. Não recebemos seus dados de pagamento.
+Notificações
+Se você ativar os lembretes, eles são agendados no seu aparelho. Nenhum servidor de notificações push é usado.
+Suas opções de privacidade
+Acesso às fotos: Ajustes do iPhone → Apps → Limpar Fotos → Fotos (total, limitado ou nenhum).
+Anúncios: compre “Remover anúncios” nos ajustes do app para não ver mais anúncios. Você também pode gerenciar a personalização nas [configurações de anúncios do Google].
+Lembretes: desative nos ajustes do app ou em Ajustes do iPhone → Notificações.
+Dados guardados: apague o app para remover todos os dados que ele guardou no aparelho.
+Crianças
+O app não é direcionado a menores de 13 anos, e não coletamos intencionalmente informações pessoais de crianças.
+Alterações
+Se esta política mudar, a versão atualizada será publicada nesta página com uma nova data de vigência.
+Contato
+Dúvidas sobre esta política? [Fale com o suporte].

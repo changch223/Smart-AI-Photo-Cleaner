@@ -1,111 +1,266 @@
 {
-  "sourceLanguage" : "en",
-  "strings" : {
-    "CFBundleDisplayName" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Smart AI Photo Cleaner"
+  "sourceLanguage": "en",
+  "strings": {
+    "CFBundleDisplayName": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smart AI Photo Cleaner"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "スマートAI写真クリーナー"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スマートAI写真クリーナー"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "智能照片清理工具"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "智能照片清理工具"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "智能照片清理器"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "智能照片清理器"
           }
         },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "智能照片清理器"
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "智能照片清理器"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto-Cleaner"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limpiar Fotos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tri Photos IA"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI 사진 정리"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limpar Fotos"
           }
         }
       }
     },
-    "CFBundleName" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Smart AI Photo Cleaner"
+    "CFBundleName": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smart AI Photo Cleaner"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "スマートAI写真クリーナー"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スマートAI写真クリーナー"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "智能照片清理工具"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "智能照片清理工具"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "智能照片清理器"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "智能照片清理器"
           }
         },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "智能照片清理器"
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "智能照片清理器"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto-Cleaner"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limpiar Fotos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tri Photos IA"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI 사진 정리"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limpar Fotos"
           }
         }
       }
     },
-    "NSPhotoLibraryUsageDescription" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This app needs access to your photo library to analyze and clean up duplicate photos."
+    "NSPhotoLibraryUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This app needs access to your photo library to analyze and clean up duplicate photos."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "写真を分析して重複写真を整理するためにアクセスが必要です。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "写真を分析して重複写真を整理するためにアクセスが必要です。"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "本应用需要访问您的照片库，以分析和清理重复照片。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本应用需要访问您的照片库，以分析和清理重复照片。"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "本應用程式需要存取您的照片圖庫，以分析和清理重複照片。"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本應用程式需要存取您的照片圖庫，以分析和清理重複照片。"
           }
         },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "本應用程式需要存取您的照片圖庫，以分析和清理重複照片。"
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本應用程式需要存取您的照片圖庫，以分析和清理重複照片。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die App braucht Zugriff auf deine Fotos, um sie zu analysieren und doppelte Fotos aufzuräumen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La app necesita acceder a tus fotos para analizarlas y ayudarte a limpiar las duplicadas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’app a besoin d’accéder à vos photos pour les analyser et vous aider à trier les doublons."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사진을 분석하고 중복 사진을 정리하기 위해 사진 보관함 접근 권한이 필요합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O app precisa acessar suas fotos para analisá-las e ajudar você a limpar as duplicadas."
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryAddUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saves the images you choose, such as your year calendar, to your photo library."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "年間カレンダーなど、あなたが保存を選んだ画像を写真に追加するために使います。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用于将您选择保存的图片（例如年度日历）添加到照片图库。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用於將您選擇儲存的圖片（例如年度日曆）加入照片圖庫。"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用於將您選擇儲存的圖片（例如年度日曆）加入相片圖庫。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sichert von dir ausgewählte Bilder, etwa deinen Jahreskalender, in deiner Fotomediathek."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda en tu fototeca las imágenes que elijas, como tu calendario del año."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistre dans votre photothèque les images que vous choisissez, comme le calendrier de l’année."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연간 캘린더 등 저장하기로 선택한 이미지를 사진 보관함에 추가합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salva na sua fototeca as imagens que você escolher, como o calendário do ano."
           }
         }
       }
     }
   },
-  "version" : "1.0"
+  "version": "1.0"
 }

@@ -1,0 +1,4 @@
+• L’app est maintenant disponible en français
+• Partagez votre photo du mois en image dès que vous l’avez choisie
+• Les images partagées contiennent un code QR et un lien vers l’app. Vous pouvez les retirer dans « Demander à un proche »
+• Réglages : de nouveaux raccourcis pour écrire un avis, obtenir de l’aide ou proposer une idée

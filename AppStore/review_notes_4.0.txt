@@ -1,0 +1,15 @@
+Version 4.0 adds a photo-picking feature ("Today's Pack") and an album of chosen photos ("Best Album"). No account or login is required.
+
+How to test:
+1. Launch the app. The first screen has a small sample with two cat illustrations (optional). Tap Continue and allow photo access (Full Access is recommended).
+2. On the Home screen, tap the large "Which one?" card. Two photos are shown side by side or stacked; tap the one you prefer, or "Keep both" / "Neither". A pack has up to 3 rounds. After each round the app shows whether its on-device suggestion matches your pick.
+3. On the result screen you can share a result card (it contains only an illustration and numbers, never the user's photos), open Best Album, or review the photos that were not chosen. Nothing is deleted unless the user opens "To review", taps Delete, and confirms the standard iOS dialog. Deleted items go to "Recently Deleted" in the Photos app.
+4. The existing tools (Similar photos, Blurry photos, Screenshots, Large videos) are below on the Home screen.
+
+Notes:
+- All photo analysis runs on the device (Vision / Core ML). No generative AI is used. No photos are uploaded and the app has no backend server.
+- The test device needs some photos in its library. Rounds use similar photos first, then photos from the same time in past years, then photos from the last 60 days.
+- Points are only a play record. They have no monetary value, cannot be bought, and do not unlock anything.
+- In-app purchase: Settings (gear icon on Home) > Remove Ads. Product ID: CHIA.FreePhotoCleanUp.removeads (non-consumable). "Restore Purchase" is on the same screen.
+- Ads: Google AdMob. A banner on the Home screen and at most one interstitial per session after a cleanup is completed. No ads during photo picking or review. The app does not use the IDFA and does not show the tracking permission prompt.
+- The optional monthly reminder is a local notification. Permission is requested only when the user turns it on in Settings.

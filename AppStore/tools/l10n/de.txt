@@ -1,0 +1,282 @@
+a11y_kept|Wird behalten
+a11y_will_delete|Wird gelöscht
+a11y_selected|Ausgewählt
+a11y_not_selected|Nicht ausgewählt
+back|Zurück
+cancel|Abbrechen
+close|Schließen
+done|Fertig
+ok|OK
+delete_failed_title|Löschen nicht möglich
+open_settings|Einstellungen öffnen
+denied_title|Kein Zugriff auf Fotos
+denied_body|Um ähnliche und unscharfe Fotos zu finden, braucht die App Zugriff auf deine Fotos. Erlaube ihn in den Einstellungen. Deine Fotos verlassen dieses iPhone nie.
+onb_point_1|Deine ganze Mediathek wird automatisch geprüft
+onb_point_2|Gelöscht wird nur, was du bestätigst
+onb_point_3|Gelöschte Fotos sind 30 Tage wiederherstellbar
+onb_allow|Weiter
+home_reclaimable|So viel kannst du freigeben
+home_scanning_progress|%2$d von %1$d Fotos geprüft
+home_scan_done|Alle Fotos geprüft
+home_new_since|%d neu seit dem letzten Mal
+home_scanning_short|Wird geprüft …
+home_none_found|Nichts gefunden
+home_sub_groups|Gruppen: %d · %@
+home_sub_photos|Fotos: %d · %@
+home_sub_videos|Videos: %d · %@
+home_scan_hint|Du kannst schon aufräumen, während die Prüfung läuft
+home_total_freed|Bisher hast du %@ freigegeben
+home_limited_title|Nur einige Fotos sind zugänglich
+home_limited_change|Fotoauswahl ändern
+kind_similar|Ähnliche Fotos
+kind_blurry|Unscharfe Fotos
+kind_screenshots|Bildschirmfotos
+kind_videos|Große Videos
+review_computing|Beste Aufnahmen werden gesucht …
+review_position|%d / %d
+review_menu|Mehr
+review_confirm_rest|Rest wie vorgeschlagen übernehmen
+review_best_badge|Bestes Foto
+review_keep|Behalten
+review_delete_state|Löschen
+review_toggle_hint|Zum Wechseln tippen
+review_keep_at_least_one|Mindestens ein Foto bleibt
+review_groups_changed|Nicht gelöschte Gruppen, weil sich Fotos geändert haben: %d
+review_info|%@ · Fotos: %d · %@
+review_info_short|%@ · Fotos: %d
+review_reason_favorite|Als Favorit markiert
+review_reason_sharpest|Am schärfsten
+review_reason_overall|Insgesamt am besten
+review_reason_face|Gesichter am besten getroffen
+review_confirm_next|Bestätigen & weiter (%d löschen)
+review_confirm_next_none|Bestätigen & weiter
+review_compare|Vergleichen
+review_skip|Überspringen
+review_staged|Zu löschen: %d · %@
+review_delete|Löschen
+review_all_done|Du hast alle Gruppen durchgesehen
+review_nothing_staged|Keine Fotos zum Löschen ausgewählt
+review_delete_n|Fotos löschen: %d (%@)
+review_back_home|Zur Startseite
+review_discard_title|Auswahl verwerfen? Zu löschende Fotos: %d
+review_discard|Verwerfen & zurück
+review_continue|Weiter durchsehen
+swipe_hint|Rechts: behalten · Links: löschen
+swipe_position|%d / %d
+swipe_stamp_delete|Löschen
+swipe_undo|Rückgängig
+swipe_compare|Vergleichen
+grid_hint_blurry|Tippen zum Auswählen, gedrückt halten zum Vergrößern. Die Erkennung ist nur ein Anhaltspunkt.
+grid_hint_screenshots|Tippen zum Auswählen, gedrückt halten zum Vergrößern.
+grid_hint_videos|Videos ab 50 MB. Tippen zum Auswählen, gedrückt halten zum Abspielen.
+grid_select_all|Alle
+grid_deselect_all|Keine
+grid_delete_photos|Fotos löschen: %d (%@)
+grid_delete_videos|Videos löschen: %d (%@)
+grid_a11y_preview|Vergrößern
+preview_select|Auswählen
+preview_selected|Ausgewählt
+done_freed_label|Speicherplatz freigegeben
+done_moved|Nach „Zuletzt gelöscht“ verschoben: %d
+done_tip_title|Speicherplatz sofort freigeben
+done_tip_body|Leere „Zuletzt gelöscht“ in der App „Fotos“. Andernfalls werden die Objekte nach 30 Tagen automatisch entfernt.
+done_home|Zur Startseite
+settings_title|Einstellungen
+settings_ads|Werbung
+settings_ad_free_active|Werbung ist ausgeschaltet
+settings_remove_ads|Werbung entfernen (%@)
+settings_unavailable|Derzeit nicht verfügbar
+settings_restore|Kauf wiederherstellen
+settings_reminder_section|Erinnerung
+settings_reminder|Ans Spielen erinnern
+settings_reminder_denied|Mitteilungen sind in den iOS-Einstellungen ausgeschaltet. Erlaube sie dort, um diese Funktion zu nutzen.
+settings_access|Fotozugriff
+settings_access_status|Zugriff
+settings_access_full|Alle Fotos
+settings_access_limited|Ausgewählte Fotos
+settings_stats|Dein Fortschritt
+settings_stats_freed|Freigegeben
+settings_stats_deleted|Gelöscht
+settings_stats_deleted_value|%d
+settings_scan|Prüfung
+settings_rescan|Alle Fotos erneut prüfen
+settings_rescan_title|Alle Fotos erneut prüfen?
+settings_rescan_message|Die bisherigen Ergebnisse werden gelöscht und alles wird neu geprüft. Das kann eine Weile dauern.
+settings_rescan_action|Erneut prüfen
+settings_about|Info
+settings_privacy|Datenschutz
+settings_privacy_policy|Datenschutzerklärung
+settings_version|Version
+privacy_device_title|Analyse auf deinem Gerät
+privacy_device_body|Die gesamte Analyse deiner Fotos, auch die Suche nach ähnlichen und unscharfen Bildern, findet nur auf diesem iPhone statt.
+privacy_upload_title|Nichts wird hochgeladen
+privacy_upload_body|Deine Fotos werden nie an einen Server gesendet oder dort gespeichert. Du brauchst kein Konto.
+privacy_deleted_title|Gelöschte Fotos
+privacy_deleted_body|Gelöschte Fotos bleiben 30 Tage in „Zuletzt gelöscht“. So lange kannst du sie wiederherstellen.
+privacy_ads_title|Über Werbung
+privacy_ads_body|Die Werbung in dieser App kommt von Google AdMob. AdMob kann gemäß den Richtlinien von Google Gerätekennungen erfassen. Die Inhalte deiner Fotos werden nie für Werbung verwendet.
+reminder_title|Dein Foto-Duell
+reminder_body|Welches Foto gewinnt heute? Es dauert nur eine Minute.
+home_title|Fotos von heute
+onb_title|Lieblingsfotos wählen, Fotos aufräumen
+onb_body|Ähnliche Fotos werden nur auf deinem Gerät gesucht. Deine Fotos verlassen dieses iPhone nie.
+onb_sample_hint|Probier es aus: Tippe auf dein Lieblingsbild
+onb_sample_done|Gute Wahl! Falsche Antworten gibt es nicht
+onb_sample_awake|Foto einer Katze mit offenen Augen
+onb_sample_asleep|Foto einer Katze mit geschlossenen Augen
+home_pack_similar|Finde das beste deiner ähnlichen Fotos. Nur 3 kurze Runden.
+home_pack_memory|Wähle Lieblingsfotos aus deinen Erinnerungen.
+home_videos_extra|Dazu %@ an großen Videos
+pack_title|Foto-Duell
+pack_play|Spielen
+pack_question|Welches ist besser?
+pack_round_info|%1$@ · Vergleich %2$d von %3$d
+pack_kind_similar|Ähnliche Fotos
+pack_kind_memory|Um diese Zeit vor %d Jahren
+pack_kind_memory_one|Um diese Zeit letztes Jahr
+pack_kind_recent|Neueste Fotos
+pack_champion|Titelhalter
+pack_challenger|Herausforderer
+pack_both|Beide
+pack_neither|Keins
+pack_question_one|Dieses Foto behalten?
+pack_keep_one|Behalten
+pack_reject_one|Brauche ich nicht
+reveal_multi|%d behalten!
+reveal_multi_body|Du kannst dich nicht entscheiden? Du darfst auch alle behalten.
+reveal_none|Diesmal kein Foto behalten
+reveal_none_body|Zum Durchsehen vorgemerkt: %d. Es wurde nichts gelöscht.
+pack_undo|Rückgängig
+pack_choose_a11y|Dieses Foto wählen, %@
+pack_photo_failed|Foto kann nicht geladen werden
+pack_leave_title|Duell verlassen? Deine bisherige Auswahl wird nicht gesichert.
+pack_leave|Verlassen
+pack_empty_title|Noch keine Fotos zum Spielen
+pack_empty_scanning|Deine Fotos werden gerade geprüft. Versuch es gleich noch einmal.
+pack_empty_body|Mach ein paar neue Fotos und komm wieder.
+reveal_same|Gleiche Wahl wie die KI!
+reveal_yours|Ganz deine eigene Wahl!
+reveal_you|Du
+reveal_ai|Wahl der KI
+reveal_reason|Warum die KI es gewählt hat: %@
+reveal_same_body|Ihr habt den gleichen Geschmack.
+reveal_yours_body|Richtig oder falsch gibt es nicht. Dein Lieblingsbild zählt.
+reveal_kept_all|Alle diese Fotos bleiben.
+reveal_candidates|Behalten: %1$d. Zum Durchsehen vorgemerkt: %2$d. Es wurde nichts gelöscht.
+reveal_next|Nächste Runde
+reveal_result|Ergebnis ansehen
+result_label|Dein Fotogeschmack heute
+result_points|Punkte
+result_matches|wie die KI
+result_kept|behalten
+result_share|Ergebnis teilen
+result_share_note|Deine Fotos sind nicht enthalten
+share_title|Mein Fotogeschmack: %@
+result_album_added|Deine Auswahl wurde hinzugefügt
+result_candidates|Zum Durchsehen: %d
+result_candidates_sub|Vor dem Löschen prüfen
+result_again|Noch ein Duell spielen
+candidates_title|Fotos durchsehen
+candidates_hint|Tippe auf Fotos, die du behalten möchtest. Zum Vergrößern gedrückt halten.
+album_title|Beste Fotos
+album_card_empty|Hier landen deine Gewinnerfotos
+album_card_days|Spieltage in diesem Monat: %d
+album_days|Spieltage in diesem Monat
+album_empty|Noch keine Fotos. Spiel ein Duell, dann erscheinen deine Gewinner hier.
+album_remove|Aus dem Album entfernen
+taste_collector|Erinnerungssammler
+taste_collector_body|Jeder Moment ist es wert
+taste_buddy|KI-Seelenverwandter
+taste_buddy_body|Du erkennst ein tolles Foto sofort
+taste_original|Freigeist
+taste_original_body|Du vertraust deinem Geschmack
+taste_balanced|Ausgewogener Blick
+taste_balanced_body|Dir zählen Qualität und Gefühl
+settings_reminder_time|Uhrzeit
+settings_reminder_monthly|Ohne ausgewählte Tage wirst du am 1. jedes Monats erinnert.
+settings_reminder_days|Du wirst an den ausgewählten Tagen erinnert.
+settings_game|Spiel
+settings_widget_photo|Fotos in Widgets zeigen
+settings_widget_photo_note|Zeigt dein Foto des Monats im Widget „Beste Fotos“ oder, bis du eins gewählt hast, das neueste Foto im Album. Alle, die deinen Home-Bildschirm sehen, können es sehen.
+usage_section|Hilf mit, die App zu verbessern
+usage_toggle|Nutzungsdaten senden
+usage_note|Nur solange diese Option eingeschaltet ist, wird Folgendes an den Analysedienst TelemetryDeck gesendet: wann du ein Duell beginnst, beendest oder verlässt (mit Anzahl der Runden, Übereinstimmungen mit der KI und der Stelle, an der du aufgehört hast), wann du ein Monatsfinale beendest, die Uhrzeit und zufällige IDs. Die IDs ändern sich bei jedem Einschalten. Fotos, Standorte, Namen und Kontakte werden nie gesendet.
+final_title|Foto des Monats
+final_card|Bestes Foto wählen: %@
+final_card_sub|Finalisten aus „Beste Fotos“: %d
+final_decide|Foto des Monats wählen
+final_again|Neu wählen
+final_make_winner|Als Foto des Monats festlegen
+final_entries_hint|Wähle bis zu %d Finalisten.
+final_single|In diesem Monat gibt es nur ein Foto. Es kann dein Foto des Monats werden.
+final_decide_single|Als Foto des Monats festlegen
+final_start|Mit %d Fotos starten
+final_question|Welches ist das beste?
+final_last|Finale
+final_match|Duell %1$d von %2$d
+final_winner|Foto des Monats: %@
+final_kept|Die anderen Fotos bleiben im Album. Es wird nichts gelöscht.
+final_empty|Keine Fotos zur Auswahl in diesem Monat
+calendar_title|Jahreskalender
+calendar_card|Deine 12 besten Fotos des Jahres
+calendar_open|Kalender ansehen
+calendar_heading|Das Beste aus %@
+calendar_decide|Wählen
+calendar_progress|%d von 12 Monaten fertig. Vergangene Monate kannst du jederzeit wählen.
+calendar_done|Dein Jahr ist komplett!
+calendar_share|Bild teilen oder sichern
+calendar_share_note|Das Bild enthält deine Fotos
+calendar_previous|Vorheriges Jahr
+calendar_next|Nächstes Jahr
+calendar_a11y_decided|Gewählt
+calendar_a11y_empty|Keine Fotos
+ask_title|Freunde fragen
+ask_question|Welches ist besser?
+ask_reply|Sag mir: A oder B?
+ask_note|Die andere Person sieht diese beiden Fotos. Das Bild enthält keine Standortdaten.
+ask_send|Auswählen, wen du fragst
+learn_title|Was die KI gelernt hat
+learn_searching|Wir lernen dich noch kennen
+learn_face|Dir ist der Ausdruck wichtig
+learn_sharp|Dir ist die Schärfe wichtig
+learn_both|Dir ist beides gleich wichtig
+learn_sharp_share|Schärfe %d %%
+learn_face_share|Ausdruck %d %%
+learn_count|Gelernt aus deinen letzten Entscheidungen: %d
+learn_paused|Das Gelernte hat deine Wahl nicht besser getroffen. Deshalb nutzt die KI vorerst wieder die ursprüngliche Gewichtung.
+learn_body|Wenn du zwischen ähnlichen Fotos mit Gesichtern wählst, passt die KI an, wie sie ihren Favoriten bestimmt. Das geschieht nur auf diesem iPhone, und ohne deine Bestätigung wird nie etwas gelöscht.
+learn_reset|Gelerntes zurücksetzen
+learn_reset_title|Soll die KI vergessen, was sie über deinen Geschmack gelernt hat?
+themes_title|Album-Designs
+themes_preview_note|Ändert Albumcover, Ergebniskarte und Kalender.
+themes_use|Dieses Design verwenden
+themes_in_use|Aktiv
+themes_buy|Alle Designs freischalten (%@)
+themes_buy_note|Einmaliger Kauf für die Designs Meer, Sonnenuntergang und Party. Werbung wird dadurch nicht entfernt.
+themes_locked|Gesperrt
+theme_standard|Standard
+theme_sea|Meer
+theme_sunset|Sonnenuntergang
+theme_party|Party
+grid_protected|Nicht in „Alle“ enthalten: %d (Favoriten oder aus „Beste Fotos“). Zum Auswählen antippen.
+share_try|Welches würdest du nehmen?
+ask_link|App-Link hinzufügen
+settings_voice|Deine Meinung
+settings_review|Rezension schreiben
+settings_help|Hilfe erhalten oder Idee vorschlagen
+try_again|Erneut versuchen
+W:widget_pack|Foto-Duell
+W:widget_pack_description|Starte das heutige Duell mit einem Tipp.
+W:widget_question|Welches ist besser?
+W:widget_again|Noch ein Duell?
+W:widget_ready|3 kurze Runden
+W:widget_played|Heute gespielt
+W:widget_days|Tage diesen Monat: %d
+W:widget_album|Beste Fotos
+W:widget_album_description|Dein Foto des Monats. Schalte Fotos in den Einstellungen der App ein.
+W:widget_album_count|Fotos: %d
+W:widget_month_photo|%@
+I:CFBundleDisplayName|Foto-Cleaner
+I:CFBundleName|Foto-Cleaner
+I:NSPhotoLibraryUsageDescription|Die App braucht Zugriff auf deine Fotos, um sie zu analysieren und doppelte Fotos aufzuräumen.
+I:NSPhotoLibraryAddUsageDescription|Sichert von dir ausgewählte Bilder, etwa deinen Jahreskalender, in deiner Fotomediathek.

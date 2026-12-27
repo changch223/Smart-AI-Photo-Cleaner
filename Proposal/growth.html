@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>レビューと口コミの提案</title>
+<meta name="claude:search" content="写真整理アプリ5.0に、レビューと口コミが集まる仕組みを足す提案ページ。友だちに届く画像のいまと提案の比較、星を頼むタイミング、QR付きの共有画像4種、返信文の例を触って確かめられる。やらないこと、順番、目標、決めることも載る。ティールとオレンジの配色。別名: 評価を増やす計画、口コミ施策、成長プラン。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800&family=Noto+Sans+JP:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1413);--ink:light-dark(#10211e,#e6f1ee);--sub:light-dark(#4b605b,#a3b8b3);--field:light-dark(#087f70,#07483f);--soft:light-dark(#d9f0eb,#123a35);--brand:light-dark(#087f70,#5fd0bd);--line:light-dark(#c3d6d1,#2b4540);--hot:#ff9a2e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:60px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans JP","Hiragino Sans",sans-serif;overflow-x:clip;line-break:strict}
+h1,h2,h3,button,.r{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif}
+h1,h2,h3{word-break:auto-phrase;font-weight:800;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.2}
+h2{font-size:clamp(26px,3.4vw,38px);line-height:1.3}
+h3{font-size:20px;line-height:1.45}
+p{margin:0;max-width:42em}
+a{color:var(--brand)}
+.band{padding:clamp(40px,6vw,76px) max(5vw,16px)}.in{max-width:1160px;margin:auto}
+.field{background:var(--field);color:#fff}.soft{background:var(--soft)}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,350px);gap:clamp(28px,6vw,90px);align-items:center}
+.two p{margin-top:16px}
+.facts{list-style:none;padding:0;margin:26px 0 0}
+.facts li{display:grid;grid-template-columns:86px 1fr;gap:14px;padding:12px 0;border-top:1px solid #ffffff55}
+.facts b{font-size:22px;line-height:1.3}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;overflow-x:auto;padding:0 max(5vw,8px)}
+nav a{flex:none;padding:12px;color:inherit;text-decoration:none;font-weight:700;font-size:14px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+button{font-weight:700;font-size:15px;min-height:44px;border:0;border-radius:13px;cursor:pointer;color:#10211e;background:#fff;padding:6px 14px}
+.tabs{display:flex;gap:8px;margin-bottom:14px;justify-content:center}
+.tabs button{background:#ffffff26;color:#fff;flex:1;max-width:165px}.tabs [aria-pressed=true]{background:var(--hot);color:#241300}
+.phone{background:#0b1211;border-radius:46px;padding:10px;max-width:340px;width:100%;margin:auto}
+.scr{background:#f2f6f5;color:#10211e;border-radius:37px;height:560px;padding:20px 16px;display:flex;flex-direction:column;gap:11px;font-size:14px;line-height:1.55;overflow:hidden;position:relative}
+.scr .r{font-size:21px;line-height:1.35}.scr small{font-size:13px;color:#4b605b}
+.chat{background:#cfe3ee}
+.who{font-weight:700;text-align:center}
+.msg{background:#fff;border-radius:18px;padding:9px 13px;align-self:flex-start;max-width:88%}
+.pic{border-radius:18px;overflow:hidden;width:88%}
+.me{align-self:flex-end;background:#b7efc5}
+.ph{overflow:hidden;border-radius:12px;aspect-ratio:1}.ph svg{display:block;width:100%;height:100%}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card{background:#087f70;color:#fff;padding:16px;display:flex;flex-direction:column;gap:9px;font-size:14px;line-height:1.5}
+.card .r{font-size:21px;line-height:1.3}
+.foot{display:flex;align-items:center;gap:10px;margin-top:auto;font-weight:700;font-size:13px;line-height:1.4}
+.qr{flex:none;width:76px;height:76px;background:#fff;border-radius:8px}
+.note{font-size:13px!important;text-align:center;margin:12px auto 0!important}
+.steps{display:grid;gap:8px;margin-top:24px}
+.steps button{display:grid;grid-template-columns:88px 1fr;gap:12px;align-items:center;text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);padding:12px 16px;font:400 15px/1.5 "Noto Sans JP","Hiragino Sans",sans-serif}
+.steps b{font-size:17px}.steps [aria-pressed=true]{border-color:var(--hot);background:var(--soft)}
+.ask{position:absolute;inset:auto 26px 150px;background:#fffffff2;border-radius:18px;text-align:center;padding:16px 0 0;box-shadow:0 0 0 900px #0005;font-size:13px}
+.ask b{display:block;font-size:16px}.ask p{margin:2px 14px 10px}.ask div{border-top:1px solid #c5cfcd;padding:9px;color:#0a6cff}
+.stars{font-size:27px;letter-spacing:5px;line-height:1.2}
+.white{background:#fff;border-radius:16px;padding:12px}
+.why{margin-top:auto;background:#10211e;color:#fff;border-radius:16px;padding:12px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 20px;margin-top:30px}
+.cards .card{border-radius:20px;min-height:350px;margin-bottom:14px;overflow:hidden}
+.tag{display:inline-block;background:var(--hot);color:#241300;font-weight:700;font-size:13px;border-radius:8px;padding:1px 9px}
+.tag.o{background:var(--bg);color:var(--ink)}
+.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.mini .ph{border-radius:7px}.mini i{border:1.5px dashed #ffffff99;border-radius:7px;aspect-ratio:1}
+.rows{list-style:none;margin:26px 0 0;padding:0}
+.rows li{display:grid;grid-template-columns:230px 1fr;gap:4px 28px;padding:16px 0;border-top:1px solid var(--line)}
+.soft .rows li{border-color:light-dark(#9cc9c0,#2f635b)}.field .rows li{border-color:#ffffff55}
+.rows b{font-size:18px;line-height:1.5}
+.reps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:28px}
+.rep{background:var(--bg);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.rep button{background:var(--field);color:#fff;margin-top:auto}
+.lead{margin-top:12px}.sub{color:var(--sub);font-size:14px;margin-top:20px;max-width:none}
+.gate{margin-top:32px;background:var(--hot);color:#241300;border-radius:18px;padding:18px 20px}.gate p{max-width:none}
+.goal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:28px}
+.goal b{display:block;font:800 40px/1.2 "M PLUS Rounded 1c",sans-serif;color:var(--brand)}
+@media(max-width:940px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.two,.reps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.rows li,.goal{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.cards{grid-template-columns:minmax(0,1fr)}.cards .card{max-width:300px}}
+</style></head><body>
+<header class="band field"><div class="in two"><div>
+<h1>評価は日本で1件。友だちに届いた画像から、アプリに来る道がありません</h1>
+<p>遊んだ人がほめてくれる瞬間はもうあります。足りないのは、その瞬間に星を頼むことと、送った画像からアプリに来られる道です。この2つを5.1で足します。</p>
+<ul class="facts">
+<li><b>1件</b><span>日本の評価（星5）。アメリカ、台湾、香港、中国は0件です。</span></li>
+<li><b>1か所</b><span>星を頼む場所。写真を削除した直後だけで、遊ぶだけの人には一度も頼んでいません。</span></li>
+<li><b>0個</b><span>共有画像に付くリンク。アプリ名の文字だけが入っています。</span></li>
+</ul></div>
+<div><div class="tabs"><button id="t0" data-h="0">いまの5.0</button><button id="t1" data-h="1">提案の5.1</button></div>
+<div class="phone"><div class="scr chat" id="chat"></div></div>
+<p class="note">友だちのスマホの見本です。QRコードは本物で、読み取るとストアが開きます。</p></div>
+</div></header>
+<nav><a href="#ask">星を頼む</a><a href="#share">共有画像</a><a href="#voice">声に答える</a><a href="#outside">見つけてもらう</a><a href="#dont">やらないこと</a><a href="#plan">順番と目標</a><a href="#decide">決めること</a></nav>
+
+<section class="band" id="ask"><div class="in two"><div>
+<h2>星は、うれしい瞬間にだけ頼む</h2>
+<p>Appleの標準の画面を使います。出るのは1年に最大3回、同じバージョンでは1回までです。だから、どこで使うかが大切です。場面を押すと、頼むかどうかが分かります。</p>
+<div class="steps" id="steps"></div></div>
+<div><div class="phone"><div class="scr" id="moment"></div></div></div>
+</div></section>
+
+<section class="band soft" id="share"><div class="in">
+<h2>送られる画像すべてに、アプリへの入口を付ける</h2>
+<p class="lead">画像の右下にQRコード、画像と一緒に送る文にストアのリンクを入れます。画像を別の場所に載せ直しても、QRコードは残ります。</p>
+<div class="cards" id="cards"></div>
+<p class="sub">リンクは画像の種類ごとに分けます。どの画像から何人来たかを、App Store Connectの「キャンペーンリンク」で見られます。アプリに計測を足す必要はありません。</p>
+</div></section>
+
+<section class="band" id="voice"><div class="in">
+<h2>書いてくれた声には、全部返事をする</h2>
+<p class="lead">返事をすると相手に通知が届き、相手はレビューを書き直せます。件数が少ない今なら、全員に返せます。</p>
+<ul class="rows">
+<li><b>設定に「レビューを書く」</b><span>押すとストアのレビュー欄が開きます。書きたい人が、いつでも書ける場所です。</span></li>
+<li><b>「困ったとき・要望」を隣に</b><span>問い合わせはいま、設定の一番下にあります。「レビューを書く」と同じ大きさで並べ、困りごとを直接受け取れるようにします。</span></li>
+<li><b>更新内容に「声から直したこと」</b><span>直したら更新内容に書き、元のレビューにも返事をします。</span></li>
+</ul></div></section>
+<section class="band soft" style="padding-top:clamp(32px,4vw,52px)"><div class="in">
+<h3>返事の下書き</h3>
+<div class="reps" id="reps"></div></div></section>
+
+<section class="band" id="outside"><div class="in">
+<h2>知らない人に見つけてもらう場所は4つ</h2>
+<ul class="rows">
+<li><b>年末年始の「今年のベスト」</b><span>12か月の写真を1枚にする年間カレンダーは、年末にいちばん送りたくなる機能です。5.0に入っているので、今日から使えます。5.1が間に合えばQRコードも付きます。</span></li>
+<li><b>アプリ内イベント</b><span>「1月の1枚を決めよう」をストアに載せます。検索結果や「Today」に出ることがあります。毎月、同じ形で続けられます。イベントにも審査があります。</span></li>
+<li><b>Appleへの推薦</b><span>App Store Connectから、特集の候補として申し込みます。最低2週間前、広く狙うなら3か月前までです。今なら、卒業や桜の写真が増える3〜4月に向けて出せます。</span></li>
+<li><b>SNSで「どっち？」</b><span>似た2枚を並べて「AとB、どっち？」と聞く投稿です。答えたくなる形なので、アプリの説明より読まれやすいと見ています。写真は自分のものだけを使います。</span></li>
+</ul></div></section>
+
+<section class="band field" id="dont"><div class="in">
+<h2>やると危ないので、入れないもの</h2>
+<ul class="rows">
+<li><b>レビューのお礼</b><span>星と引き換えに着せ替えや広告なしを渡すこと。Appleは、見返り付きの評価を不正な操作として扱います。</span></li>
+<li><b>先に気持ちを聞く画面</b><span>「気に入った？」と聞き、「はい」の人だけに星を頼むこと。評価の選別にあたるおそれがあります。</span></li>
+<li><b>自作の星の画面</b><span>Appleの標準の画面以外で星を頼むこと。規約で認められていません。</span></li>
+<li><b>評価や共有をしないと使えない機能</b><span>評価などを条件に機能を開けることは禁止です。共有も、いつでも断れる形にします。</span></li>
+<li><b>星5のお願いと、評価の購入</b><span>知り合いには「使った感想を正直に」と頼みます。最も重い場合、開発者の登録を取り消されます。</span></li>
+</ul>
+<p class="sub" style="color:#d5efe9">根拠: <a style="color:#fff" href="https://developer.apple.com/app-store/review/guidelines/">App Reviewガイドライン</a>の3、3.2.2、5.6.1と、<a style="color:#fff" href="https://developer.apple.com/app-store/ratings-and-reviews/">評価とレビューの案内</a>。2026年12月26日に確認。</p>
+</div></section>
+
+<section class="band" id="plan"><div class="in">
+<h2>まず5.1を小さく出し、年末年始に間に合わせる</h2>
+<ul class="rows">
+<li><b>5.1（いますぐ）</b><span>星を頼むタイミング、画像3種へのQRコードとリンク、「月の1枚」の共有画像、設定の2つの入口。新しい課金や権限はありません。</span></li>
+<li><b>年内</b><span>審査は最大48時間と表示されています。12月28日ごろまでに提出できれば、年末に間に合う見込みです。</span></li>
+<li><b>1月</b><span>「1月の1枚」のイベント、Appleへの推薦、届いたレビューへの返事。</span></li>
+<li><b>数字を見てから</b><span>共有画像から人が来ていれば、友だちがアプリ内で答えられる「どっち？」に進みます。来ていなければ、先に画像と文を直します。</span></li>
+</ul>
+<h3 style="margin-top:44px">追う数字は3つ</h3>
+<div class="goal">
+<div><b>10件</b>日本の評価の数。最初の目標です。星の平均は国ごとに出るので、まず日本に集めます。</div>
+<div><b>全員</b>届いたレビューへの返事。星の低いものと、不具合の声から先に返します。</div>
+<div><b>毎週</b>共有画像のリンクから来た人の数を見ます。0の週が続く画像は、作り直します。</div>
+</div>
+<p class="sub">目標はこの提案で置いたもので、過去の実績から計算した数字ではありません。いまの利用者数によって、届くまでの期間は変わります。</p>
+</div></section>
+
+<section class="band soft" id="decide"><div class="in">
+<h2>決めてほしいのは2つ</h2>
+<ul class="rows">
+<li><b>5.1をこの内容で作るか</b><span>おすすめは「作る」。年末に使えるかどうかは、始める日で決まります。</span></li>
+<li><b>友だちに聞く画像にQRを入れるか</b><span>おすすめは「入れる」。個人的なやり取りなので、ほかの画像より小さくします。リンクが気になる人のために、送る前に外せるようにします。</span></li>
+</ul>
+<div class="gate"><p>先に5.0を、自分のiPhoneで確かめてください。もう公開されています。着せ替えの購入やウィジェットに不具合が残ったまま星を頼むと、低い評価が集まります。</p></div>
+<p class="sub">評価の件数と5.0の公開は、2026年12月26日にApp Storeの公開情報で確認しました。画面、写真、やり取りは見本です。</p>
+</div></section>
+<script>{
+let uid=0;
+const wrap=(inner,o)=>{const f='f'+uid++;return `<svg viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${o.d}"><defs><filter id="${f}"><feGaussianBlur stdDeviation="${o.blur||0}"/></filter></defs><g ${o.blur?`filter="url(#${f})"`:''}><g transform="rotate(${o.rot||0} 150 150) translate(150 150) scale(${o.z||1}) translate(${-150+(o.x||0)} -150)">${inner}</g></g></svg>`};
+const eye=(x,y,open,c='#2a1c18')=>open?`<circle cx="${x}" cy="${y}" r="7" fill="${c}"/><circle cx="${x+2}" cy="${y-2}" r="2.4" fill="#fff"/>`:`<path d="M${x-9} ${y}q9 8 18 0" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`;
+const cat=o=>wrap(`<rect x="-100" y="-100" width="500" height="500" fill="#ffd9a0"/><rect x="-100" y="205" width="500" height="200" fill="#3e9c8f"/><path d="M-100 205h500v14h-500z" fill="#5cb8aa"/><circle cx="242" cy="70" r="34" fill="#fff1cf"/><path d="M80 262q-8-92 70-96 78 4 70 96z" fill="#e8822e"/><path d="M150 166q78 4 70 96h-34q8-60-36-96z" fill="#c9661b"/><path d="M92 118l4-62 42 30zM208 118l-4-62-42 30z" fill="#e8822e"/><path d="M103 96l2-24 18 14zM197 96l-2-24-18 14z" fill="#ffc2a8"/><ellipse cx="150" cy="130" rx="65" ry="54" fill="#f2923d"/><path d="M150 76v24M132 79l4 18M168 79l-4 18" stroke="#c9661b" stroke-width="7" stroke-linecap="round"/><ellipse cx="150" cy="152" rx="27" ry="19" fill="#fff0dc"/>${eye(124,127,o.open)}${eye(176,127,o.open)}<path d="M144 143h12l-6 7z" fill="#b34a3c"/><path d="M150 150q-7 10-14 3M150 150q7 10 14 3" fill="none" stroke="#2a1c18" stroke-width="3" stroke-linecap="round"/><ellipse cx="124" cy="258" rx="19" ry="11" fill="#fff0dc"/><ellipse cx="176" cy="258" rx="19" ry="11" fill="#fff0dc"/>`,o);
+const sea=o=>wrap(`<rect x="-150" y="-150" width="600" height="330" fill="#ff9d5c"/><rect x="-150" y="-150" width="600" height="200" fill="#f47a62"/><rect x="-150" y="110" width="600" height="60" fill="#ffc271"/><circle cx="${o.sun}" cy="150" r="44" fill="#fff0b8"/><rect x="-150" y="168" width="600" height="300" fill="#1b6f86"/><path d="M${o.sun-40} 178h80M${o.sun-28} 194h56M${o.sun-46} 212h92M${o.sun-20} 230h40" stroke="#ffd58a" stroke-width="6" stroke-linecap="round"/><g transform="translate(${o.boat} 0)"><path d="M0 92v92" stroke="#3a2530" stroke-width="5"/><path d="M5 94q50 38 46 78H5z" fill="#fff"/><path d="M-5 106q-32 30-30 66h30z" fill="#ffe0c4"/><path d="M-46 180h104q-8 26-24 26h-56q-16 0-24-26z" fill="#3a2530"/></g><path d="M-150 262q50-16 100 0t100 0 100 0 100 0 100 0v200h-500z" fill="#125467"/>`,o);
+const face=(x,skin,hair,shirt,open)=>`<path d="M${x-52} 262q0-66 52-66t52 66z" fill="${shirt}"/><circle cx="${x}" cy="140" r="46" fill="${skin}"/><path d="M${x-48} 142q-4-56 48-56t48 56q-18-34-48-34t-48 34z" fill="${hair}"/>${eye(x-16,142,open)}${eye(x+16,142,open)}<path d="M${x-15} 158q15 20 30 0z" fill="#a5333a"/>`;
+const cake=o=>wrap(`<rect x="-100" y="-100" width="500" height="500" fill="#5a5fae"/><path d="M-60 30q105 60 210 0t210 0" fill="none" stroke="#fff" stroke-width="3"/>${[-10,45,100,155,210,265].map((x,i)=>`<path d="M${x} ${48+(i%2)*4}h30l-15 30z" fill="${['#ffcf4a','#ff7d7d','#7fe0cf'][i%3]}"/>`).join('')}${face(92,'#f7c9a0','#4a2c22','#ffcf4a',o.a)}${face(208,'#c98a5e','#23181a','#ff7d7d',o.b)}<rect x="-100" y="258" width="500" height="150" fill="#f3e6da"/><rect x="100" y="214" width="100" height="50" rx="8" fill="#fff4e4"/><path d="M100 222q0-8 8-8h84q8 0 8 8v10q-12 12-25 0-12 12-25 0-12 12-25 0-12 12-25 0z" fill="#f08aa0"/>${[125,150,175].map(x=>`<path d="M${x} 214v-20" stroke="#3e9c8f" stroke-width="5"/><ellipse cx="${x}" cy="187" rx="4.5" ry="8" fill="#ffd45a"/>`).join('')}`,o);
+
+const P={cat0:()=>cat({d:'目を閉じた猫',open:0}),cat1:()=>cat({d:'目を開けた猫',open:1}),sea1:()=>sea({d:'夕日の横のヨット',sun:210,boat:115}),sea2:()=>sea({d:'夕日と重なるヨット',sun:150,boat:150,z:1.3}),cake:()=>cake({d:'誕生日の2人',a:1,b:1}),blur:()=>cake({d:'笑顔だが少しぶれた写真',a:1,b:1,blur:3,z:1.15}),shut:()=>cake({d:'鮮明だが目を閉じた写真',a:0,b:0})};
+const Q='M1 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM13 1h1v1h-1zM16 1h1v1h-1zM17 1h1v1h-1zM18 1h1v1h-1zM19 1h1v1h-1zM20 1h1v1h-1zM23 1h1v1h-1zM24 1h1v1h-1zM25 1h1v1h-1zM26 1h1v1h-1zM27 1h1v1h-1zM28 1h1v1h-1zM29 1h1v1h-1zM1 2h1v1h-1zM7 2h1v1h-1zM9 2h1v1h-1zM15 2h1v1h-1zM16 2h1v1h-1zM19 2h1v1h-1zM23 2h1v1h-1zM29 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM7 3h1v1h-1zM10 3h1v1h-1zM11 3h1v1h-1zM12 3h1v1h-1zM14 3h1v1h-1zM15 3h1v1h-1zM16 3h1v1h-1zM19 3h1v1h-1zM20 3h1v1h-1zM21 3h1v1h-1zM23 3h1v1h-1zM25 3h1v1h-1zM26 3h1v1h-1zM27 3h1v1h-1zM29 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM7 4h1v1h-1zM9 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM23 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM29 4h1v1h-1zM1 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM7 5h1v1h-1zM11 5h1v1h-1zM13 5h1v1h-1zM14 5h1v1h-1zM18 5h1v1h-1zM20 5h1v1h-1zM23 5h1v1h-1zM25 5h1v1h-1zM26 5h1v1h-1zM27 5h1v1h-1zM29 5h1v1h-1zM1 6h1v1h-1zM7 6h1v1h-1zM10 6h1v1h-1zM11 6h1v1h-1zM12 6h1v1h-1zM15 6h1v1h-1zM17 6h1v1h-1zM20 6h1v1h-1zM21 6h1v1h-1zM23 6h1v1h-1zM29 6h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM9 7h1v1h-1zM11 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM19 7h1v1h-1zM21 7h1v1h-1zM23 7h1v1h-1zM24 7h1v1h-1zM25 7h1v1h-1zM26 7h1v1h-1zM27 7h1v1h-1zM28 7h1v1h-1zM29 7h1v1h-1zM9 8h1v1h-1zM13 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM19 8h1v1h-1zM20 8h1v1h-1zM1 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM6 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM12 9h1v1h-1zM13 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM17 9h1v1h-1zM18 9h1v1h-1zM19 9h1v1h-1zM23 9h1v1h-1zM26 9h1v1h-1zM28 9h1v1h-1zM29 9h1v1h-1zM2 10h1v1h-1zM6 10h1v1h-1zM9 10h1v1h-1zM17 10h1v1h-1zM20 10h1v1h-1zM21 10h1v1h-1zM22 10h1v1h-1zM23 10h1v1h-1zM25 10h1v1h-1zM29 10h1v1h-1zM1 11h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM8 11h1v1h-1zM12 11h1v1h-1zM13 11h1v1h-1zM15 11h1v1h-1zM16 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM22 11h1v1h-1zM23 11h1v1h-1zM25 11h1v1h-1zM27 11h1v1h-1zM28 11h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM4 12h1v1h-1zM8 12h1v1h-1zM13 12h1v1h-1zM14 12h1v1h-1zM15 12h1v1h-1zM16 12h1v1h-1zM29 12h1v1h-1zM1 13h1v1h-1zM3 13h1v1h-1zM4 13h1v1h-1zM7 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM16 13h1v1h-1zM18 13h1v1h-1zM24 13h1v1h-1zM26 13h1v1h-1zM27 13h1v1h-1zM1 14h1v1h-1zM2 14h1v1h-1zM9 14h1v1h-1zM11 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM16 14h1v1h-1zM17 14h1v1h-1zM18 14h1v1h-1zM19 14h1v1h-1zM20 14h1v1h-1zM23 14h1v1h-1zM27 14h1v1h-1zM28 14h1v1h-1zM29 14h1v1h-1zM3 15h1v1h-1zM4 15h1v1h-1zM5 15h1v1h-1zM6 15h1v1h-1zM7 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM17 15h1v1h-1zM20 15h1v1h-1zM23 15h1v1h-1zM27 15h1v1h-1zM28 15h1v1h-1zM29 15h1v1h-1zM1 16h1v1h-1zM2 16h1v1h-1zM3 16h1v1h-1zM4 16h1v1h-1zM6 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM12 16h1v1h-1zM14 16h1v1h-1zM17 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM25 16h1v1h-1zM28 16h1v1h-1zM1 17h1v1h-1zM2 17h1v1h-1zM4 17h1v1h-1zM6 17h1v1h-1zM7 17h1v1h-1zM8 17h1v1h-1zM11 17h1v1h-1zM13 17h1v1h-1zM16 17h1v1h-1zM20 17h1v1h-1zM21 17h1v1h-1zM22 17h1v1h-1zM25 17h1v1h-1zM26 17h1v1h-1zM28 17h1v1h-1zM4 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM11 18h1v1h-1zM12 18h1v1h-1zM14 18h1v1h-1zM16 18h1v1h-1zM18 18h1v1h-1zM22 18h1v1h-1zM24 18h1v1h-1zM26 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM1 19h1v1h-1zM3 19h1v1h-1zM5 19h1v1h-1zM6 19h1v1h-1zM7 19h1v1h-1zM10 19h1v1h-1zM13 19h1v1h-1zM18 19h1v1h-1zM21 19h1v1h-1zM22 19h1v1h-1zM25 19h1v1h-1zM27 19h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM16 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM24 20h1v1h-1zM27 20h1v1h-1zM2 21h1v1h-1zM3 21h1v1h-1zM7 21h1v1h-1zM9 21h1v1h-1zM10 21h1v1h-1zM13 21h1v1h-1zM14 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM19 21h1v1h-1zM20 21h1v1h-1zM21 21h1v1h-1zM22 21h1v1h-1zM23 21h1v1h-1zM24 21h1v1h-1zM25 21h1v1h-1zM26 21h1v1h-1zM27 21h1v1h-1zM9 22h1v1h-1zM10 22h1v1h-1zM11 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1zM15 22h1v1h-1zM18 22h1v1h-1zM19 22h1v1h-1zM21 22h1v1h-1zM25 22h1v1h-1zM26 22h1v1h-1zM27 22h1v1h-1zM28 22h1v1h-1zM29 22h1v1h-1zM1 23h1v1h-1zM2 23h1v1h-1zM3 23h1v1h-1zM4 23h1v1h-1zM5 23h1v1h-1zM6 23h1v1h-1zM7 23h1v1h-1zM9 23h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM18 23h1v1h-1zM20 23h1v1h-1zM21 23h1v1h-1zM23 23h1v1h-1zM25 23h1v1h-1zM26 23h1v1h-1zM28 23h1v1h-1zM1 24h1v1h-1zM7 24h1v1h-1zM9 24h1v1h-1zM11 24h1v1h-1zM12 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM19 24h1v1h-1zM21 24h1v1h-1zM25 24h1v1h-1zM26 24h1v1h-1zM28 24h1v1h-1zM29 24h1v1h-1zM1 25h1v1h-1zM3 25h1v1h-1zM4 25h1v1h-1zM5 25h1v1h-1zM7 25h1v1h-1zM15 25h1v1h-1zM18 25h1v1h-1zM21 25h1v1h-1zM22 25h1v1h-1zM23 25h1v1h-1zM24 25h1v1h-1zM25 25h1v1h-1zM27 25h1v1h-1zM29 25h1v1h-1zM1 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM7 26h1v1h-1zM9 26h1v1h-1zM10 26h1v1h-1zM13 26h1v1h-1zM15 26h1v1h-1zM16 26h1v1h-1zM18 26h1v1h-1zM21 26h1v1h-1zM22 26h1v1h-1zM25 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM1 27h1v1h-1zM3 27h1v1h-1zM4 27h1v1h-1zM5 27h1v1h-1zM7 27h1v1h-1zM9 27h1v1h-1zM12 27h1v1h-1zM13 27h1v1h-1zM14 27h1v1h-1zM15 27h1v1h-1zM17 27h1v1h-1zM19 27h1v1h-1zM21 27h1v1h-1zM22 27h1v1h-1zM24 27h1v1h-1zM27 27h1v1h-1zM29 27h1v1h-1zM1 28h1v1h-1zM7 28h1v1h-1zM12 28h1v1h-1zM13 28h1v1h-1zM14 28h1v1h-1zM16 28h1v1h-1zM19 28h1v1h-1zM21 28h1v1h-1zM22 28h1v1h-1zM24 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM28 28h1v1h-1zM1 29h1v1h-1zM2 29h1v1h-1zM3 29h1v1h-1zM4 29h1v1h-1zM5 29h1v1h-1zM6 29h1v1h-1zM7 29h1v1h-1zM9 29h1v1h-1zM10 29h1v1h-1zM11 29h1v1h-1zM12 29h1v1h-1zM15 29h1v1h-1zM17 29h1v1h-1zM18 29h1v1h-1zM20 29h1v1h-1zM21 29h1v1h-1zM24 29h1v1h-1zM28 29h1v1h-1z';
+const qr=`<svg class="qr" viewBox="-2 -2 35 35" shape-rendering="crispEdges" role="img" aria-label="ストアを開くQRコード"><path d="${Q}" fill="#000"/></svg>`;
+const $=i=>document.getElementById(i),pic=k=>`<div class="ph">${P[k]()}</div>`;
+const foot=q=>`<div class="foot"><span style="flex:1;word-break:keep-all">スマートAI<wbr>写真クリーナー${q?'<br>あなたも選んでみる？':''}</span>${q?qr:''}</div>`;
+const askCard=q=>`<div class="card"><div class="r">どっちがいい？</div><div class="duo"><div>${pic('sea1')}<b>A</b></div><div>${pic('sea2')}<b>B</b></div></div>AかBで教えてね${foot(q)}</div>`;
+const hero=n=>{$('chat').innerHTML=`<div class="who">友だちとのトーク</div><div class="pic">${askCard(n)}</div>${n?`<div class="msg">どっちがいい？ AかBで教えてね<br><span style="color:#0a5cc4;text-decoration:underline">apps.apple.com/app/id6749556382</span></div>`:''}<div class="msg me">${n?'B！ これ面白いね、入れてみる':'B！ これ、何のアプリ？'}</div>${n?'':'<div class="msg" style="background:#10211e;color:#fff">アプリ名で検索しないと、たどり着けません</div>'}`;[0,1].forEach(i=>$('t'+i).setAttribute('aria-pressed',i===n))};
+document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>hero(+b.dataset.h));
+const sheet=`<div class="ask"><b>気に入りましたか？</b><p>App Storeで評価してください</p><div class="stars">☆☆☆☆☆</div><div>今はしない</div></div>`;
+const M=[
+['初日','頼まない。まだ良さが分からないため','AIと同じ1枚！',['cat1','cat1'],0,'初めての日は、次の組へ進むだけにします。'],
+['3日目','頼む。3日も遊ぶ人は、気に入っている見込みが高い','今日のパック、完了',['sea1','cake'],1,'結果を見終わったあとに出します。選んでいる途中には出しません。'],
+['月末','頼む。「月の1枚」が決まった直後','12月の1枚が決まりました',['sea2'],1,'前に頼んでから120日以上あいたときだけ出します。'],
+['整理後','頼む。ただし広告が出る回は見送る','48 MB 空きました',['cat0','cat1'],1,'いまも頼んでいる場所です。同じ画面の終わりに広告が出ることがあるので、続けて出さないようにします。'],
+['失敗時','頼まない。写真の読み込みや購入に失敗した日','写真を読み込めませんでした',['blur'],0,'その日は一度も頼まず、「困ったとき・要望」を案内します。']];
+$('steps').innerHTML=M.map((m,i)=>`<button id="m${i}"><b>${m[0]}</b><span>${m[1]}</span></button>`).join('');
+const mom=i=>{const m=M[i];$('moment').innerHTML=`<div class="r">${m[2]}</div><div class="${m[3].length>1?'duo':''}" ${m[3].length>1?'':'style="width:72%;margin:auto"'}>${m[3].map(pic).join('')}</div>${m[4]?sheet:'<div class="white">星のお願いは出ません</div>'}<div class="why" style="position:relative">${m[5]}</div>`;M.forEach((_,j)=>$('m'+j).setAttribute('aria-pressed',i===j))};
+M.forEach((_,i)=>$('m'+i).onclick=()=>mom(i));
+const C=[
+[askCard(1),'友だちに聞く','リンクを追加','相手が必ず答える画像です。いちばん人を連れてくると見ています。'],
+[`<div class="card" style="background:#0d6f8a"><div class="r">12月の1枚</div><div class="ph" style="aspect-ratio:1.45">${P.sea2()}</div>7枚の中から決まりました${foot(1)}</div>`,'月の1枚','新しく作る','いまは決めても送る方法がありません。月に1回、送る理由ができます。'],
+[`<div class="card" style="background:#5a5fae"><div class="r">2026年のベスト</div><div class="mini">${['cat1','sea1','cake','sea2','cat0','sea1','cake','cat1','sea2','cake','sea1'].map(pic).join('')}<i></i></div>${foot(1)}</div>`,'年間カレンダー','リンクを追加','年末年始に合います。家族の写真が入ることもあるので、送る前の確認は今のまま残します。'],
+[`<div class="card"><div class="ph" style="aspect-ratio:1.7">${P.cat1()}</div><div class="r">表情を大事にする人</div>AIと同じだった数 2 / 3${foot(1)}</div>`,'結果カード','リンクを追加','自分の写真が入らないので、SNSにも載せやすい画像です。']];
+$('cards').innerHTML=C.map(c=>`<article>${c[0]}<h3>${c[1]}</h3><span class="tag ${c[2][0]==='新'?'':'o'}">${c[2]}</span><p style="margin-top:8px">${c[3]}</p></article>`).join('');
+const R=[['ほめてくれた','うれしいご感想をありがとうございます。「月の1枚」も、ぜひ試してみてください。欲しい機能があれば、またお聞かせください。'],
+['不具合があった','ご不便をおかけして申し訳ありません。いま原因を調べています。設定のお問い合わせから、機種と起きたことを教えていただけると助かります。直りましたら、ここでお知らせします。'],
+['広告が多い','率直なご意見をありがとうございます。いただいた声をもとに、広告の出る場面を確認します。広告を消す買い切りも、設定にご用意しています。']];
+$('reps').innerHTML=R.map((r,i)=>`<div class="rep"><h3>${r[0]}</h3><p>${r[1]}</p><button id="c${i}">文をコピー</button></div>`).join('');
+R.forEach((r,i)=>$('c'+i).onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(r[1]);b.textContent='コピーしました'}catch{b.textContent='文を長押しして選んでください'}setTimeout(()=>b.textContent='文をコピー',1800)});
+hero(1);mom(1);
+}</script></body></html>
